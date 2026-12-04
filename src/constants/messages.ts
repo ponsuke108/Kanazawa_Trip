@@ -177,6 +177,18 @@ export const AuthMessages = {
   forgotPassword: 'パスワードを忘れた場合は、チームに連絡してください',
 } as const;
 
+// （v28、K79）ゲスト（6.5 のログインの確認、6.4 S-01・S-12・S-16）
+export const GuestMessages = {
+  loginTitle: 'この操作にはログインが必要です',
+  loginBody:
+    'ログインまたは新規登録をすると、いいね、プランの作成、リスト、スポットの投稿ができます',
+  loginButton: 'ログイン・登録',
+  cancel: 'やめる',
+  login: 'ログイン',
+  browseWithoutLogin: 'ログインせずに見る',
+  osmNeedsLogin: 'ログインすると、ここにない場所も探せます',
+} as const;
+
 // 6.4 のその他の文言
 export const UiMessages = {
   notFound: 'ページが見つかりません',

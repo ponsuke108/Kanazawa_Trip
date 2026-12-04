@@ -39,7 +39,8 @@ const authRole = (role: UserRole, page: ReactNode) => (
   </RequireAuth>
 );
 
-// URLと画面の対応（要件定義書 11.5）。/login 以外はすべてログイン必須（BR-14）
+// URLと画面の対応（要件定義書 11.5）。（v28、K79）見る・探す画面はゲストも開ける。
+// ログインの要る画面だけを RequireAuth で囲む（BR-14）
 const router = createBrowserRouter([
   {
     element: <RootLayout />,
@@ -54,21 +55,22 @@ const router = createBrowserRouter([
       },
       // （v11）S-24 共有されたプラン：ログインしていなくても見られる（BR-30、8.3）
       { path: '/shared/:token', element: <SharedPlanPage /> },
-      { path: '/', element: auth(<HomePage />) },
-      { path: '/search', element: auth(<SearchPage />) },
-      { path: '/search/results', element: auth(<SearchResultsPage />) },
+      // （v28、K79）ゲストも見られる
+      { path: '/', element: <HomePage /> },
+      { path: '/search', element: <SearchPage /> },
+      { path: '/search/results', element: <SearchResultsPage /> },
       { path: '/plans/new', element: auth(<PlanEditorPage />) },
-      { path: '/plans/:planId', element: auth(<PlanDetailPage />) },
+      { path: '/plans/:planId', element: <PlanDetailPage /> },
       { path: '/plans/:planId/edit', element: auth(<PlanEditorPage />) },
-      { path: '/plans/:planId/navi', element: auth(<NaviPage />) },
-      { path: '/ranking', element: auth(<RankingPage />) },
+      { path: '/plans/:planId/navi', element: <NaviPage /> },
+      { path: '/ranking', element: <RankingPage /> },
       { path: '/mypage', element: auth(<MyPage />) },
       // （v11）
-      { path: '/map', element: auth(<MapPage />) },
+      { path: '/map', element: <MapPage /> },
       { path: '/create', element: auth(<CreatePage />) },
       { path: '/lists', element: auth(<ListsPage />) },
       { path: '/lists/:listId', element: auth(<ListPage />) },
-      { path: '/spots/:spotId', element: auth(<SpotPage />) },
+      { path: '/spots/:spotId', element: <SpotPage /> },
       { path: '/posts/new', element: auth(<SpotPostPage />) },
       { path: '/posts/:postId/edit', element: auth(<SpotPostPage />) },
       // （v11 第3段階）S-19 は一般だけ、S-20 はお店だけ（6.2）
@@ -78,7 +80,7 @@ const router = createBrowserRouter([
       // （v11 第3段階）S-21・S-22 は管理者だけ（6.2）
       { path: '/admin', element: authRole('admin', <AdminPage />) },
       { path: '/admin/applications/:applicationId', element: authRole('admin', <ReviewPage />) },
-      { path: '*', element: auth(<NotFoundPage />) },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ]);

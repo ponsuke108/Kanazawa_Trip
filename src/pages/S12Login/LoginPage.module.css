@@ -181,6 +181,25 @@
   text-shadow: var(--shadow-snow-text);
 }
 
+/* （v28、K79）ログインせずに見る */
+.guest {
+  text-align: center;
+}
+
+.guestLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  color: var(--color-on-brand);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-shadow: var(--shadow-snow-text);
+}
+
 /* ---- 手触り：押したときの反応 ---- */
 
 /* 押したときに出る、端末ごとの青い四角を消す（かわりに下の反応を付ける） */

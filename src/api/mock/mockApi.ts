@@ -459,8 +459,9 @@ function displayName(userId: string): string {
 }
 
 // RLS と同じ：公開中は誰でも、それ以外は本人だけが読める
-function canRead(plan: StoredPlan, user: AuthUser): boolean {
-  return plan.status === 'published' || plan.userId === user.id;
+// （v28、K79）ゲスト（user が null）は公開中のプランだけ読める
+function canRead(plan: StoredPlan, user: AuthUser | null): boolean {
+  return plan.status === 'published' || (user !== null && plan.userId === user.id);
 }
 
 function likeCount(plan: StoredPlan): number {
@@ -584,13 +585,13 @@ function mockSeasonLikeCount(plan: StoredPlan, months: number[]): number {
 export const mockApi = {
   async getTags(): Promise<Tag[]> {
     await delay();
-    requireUser();
+    // （v28、K79）ゲストも読める
     return mockTags.map((t) => ({ ...t }));
   },
 
   async getSpots(): Promise<Spot[]> {
     await delay();
-    requireUser();
+    // （v28、K79）ゲストも読める
     // （v11）利用者のスポットも含む。エリアが空のものは最後
     return state.spots
       .filter((s) => s.isActive)
@@ -601,7 +602,7 @@ export const mockApi = {
   // BR-01
   async searchPlans({ tagIds, page }: { tagIds: number[]; page: number }): Promise<SearchResult> {
     await delay();
-    requireUser();
+    // （v28、K79）ゲストも読める
     const rows = published()
       .map((plan) => ({
         plan,
@@ -634,7 +635,7 @@ export const mockApi = {
     limit: number;
   }): Promise<PlanSummary[]> {
     await delay();
-    requireUser();
+    // （v28、K79）ゲストも読める
     const months = choice.type === 'season' ? SEASON_MONTHS[choice.season] : null;
     const seasonLikes = new Map<string, number>();
     if (months) {
@@ -660,7 +661,7 @@ export const mockApi = {
 
   async getPlan(planId: string): Promise<PlanDetail | null> {
     await delay();
-    const user = requireUser();
+    const user = currentUser(); // （v28、K79）ゲストは公開中のプランだけ
     const plan = state.plans.find((p) => p.id === planId);
     if (!plan || !canRead(plan, user)) return null;
     return toDetail(plan);
@@ -845,7 +846,7 @@ export const mockApi = {
 
   async getSpot(spotId: number): Promise<SpotDetail | null> {
     await delay();
-    requireUser();
+    // （v28、K79）ゲストも読める
     if (!state.spots.some((s) => s.id === spotId)) return null;
     const campaign = activeCampaignOf(spotId);
     const shop = state.shops.find((sh) => sh.spotId === spotId && sh.status === 'active');
@@ -1004,7 +1005,7 @@ export const mockApi = {
     page: number;
   }): Promise<{ items: SpotPost[]; hasMore: boolean }> {
     await delay();
-    requireUser();
+    // （v28、K79）ゲストも読める
     const all = state.posts
       .filter((p) => p.spotId === spotId && !p.isHidden)
       .sort((a, b) => byTimeDesc(a.createdAt, b.createdAt) || a.id.localeCompare(b.id));
@@ -1127,7 +1128,7 @@ export const mockApi = {
   // そのスポットを含む公開中のプランを、いいね数の多い順に5件
   async getPlansBySpot(spotId: number): Promise<PlanSummary[]> {
     await delay();
-    requireUser();
+    // （v28、K79）ゲストも読める
     return published()
       .filter((p) => spotBlocks(p).some((b) => b.spotId === spotId))
       .map(toSummary)

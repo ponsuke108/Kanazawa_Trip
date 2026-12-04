@@ -8,6 +8,7 @@ import { Button } from '@/components/common/Button';
 import { IconButton } from '@/components/common/IconButton';
 import { SpotPhotoCredit } from '@/components/common/SpotPhotoCredit';
 import { isDemoSpot, SpotTypeLabels } from '@/constants/spots';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
 import { ActionIcons, ListIcons, PostIcons } from '@/lib/icons';
 import type { Spot } from '@/types/models';
 import styles from './SpotSheet.module.css';
@@ -23,6 +24,7 @@ const MAX_PHOTOS = 5; // 6.4 S-13：投稿の写真は最大5枚を横に並べ�
 // 「詳細」→ S-05、「リストに追加」→ リストを選ぶシート、「ここに投稿」→ S-17
 export function SpotSheet({ spot, onClose }: Props) {
   const navigate = useNavigate();
+  const requireLogin = useRequireLogin(); // （v28、K79）ゲストはログインの確認を出す
   const [listOpen, setListOpen] = useState(false);
   const posts = useQuery({
     queryKey: [...queryKeys.spot.posts(spot.id), 'sheet'],
@@ -70,14 +72,14 @@ export function SpotSheet({ spot, onClose }: Props) {
           variant="secondary"
           icon={ListIcons.add}
           disabled={!spot.isActive}
-          onClick={() => setListOpen(true)}
+          onClick={() => requireLogin(() => setListOpen(true))}
         >
           リストに追加
         </Button>
         <Button
           icon={PostIcons.post}
           disabled={!spot.isActive}
-          onClick={() => navigate(`/posts/new?spot=${spot.id}`)}
+          onClick={() => requireLogin(() => navigate(`/posts/new?spot=${spot.id}`))}
         >
           ここに投稿
         </Button>

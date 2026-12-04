@@ -16,6 +16,7 @@ import { PlaceSearch } from '@/components/map/PlaceSearch';
 import { SpotSheet } from '@/components/map/SpotSheet';
 import type { MapPoint } from '@/components/map/types';
 import { MapMessages } from '@/constants/messages';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
 import { useResolveSpot } from '@/hooks/useResolveSpot';
 import { errorMessage } from '@/lib/errorMessage';
 import { ActionIcons, ListIcons, PostIcons } from '@/lib/icons';
@@ -148,6 +149,7 @@ function CandidateSheet({
   const navigate = useNavigate();
   const toast = useToast();
   const resolve = useResolveSpot();
+  const requireLogin = useRequireLogin(); // （v28、K79）
   const [listOpen, setListOpen] = useState(false);
   return (
     <section className={styles.candidate} aria-label={`${candidate.name}の情報`}>
@@ -164,18 +166,24 @@ function CandidateSheet({
         icon={PostIcons.post}
         loading={resolve.isPending}
         onClick={() =>
-          resolve.mutate(
-            { kind: 'candidate', candidate },
-            {
-              onSuccess: ({ spotId }) => navigate(`/posts/new?spot=${spotId}`),
-              onError: (err) => toast.show({ type: 'error', message: errorMessage(err) }),
-            },
+          requireLogin(() =>
+            resolve.mutate(
+              { kind: 'candidate', candidate },
+              {
+                onSuccess: ({ spotId }) => navigate(`/posts/new?spot=${spotId}`),
+                onError: (err) => toast.show({ type: 'error', message: errorMessage(err) }),
+              },
+            ),
           )
         }
       >
         ここに投稿
       </Button>
-      <Button variant="secondary" icon={ListIcons.add} onClick={() => setListOpen(true)}>
+      <Button
+        variant="secondary"
+        icon={ListIcons.add}
+        onClick={() => requireLogin(() => setListOpen(true))}
+      >
         リストに追加
       </Button>
       <MapAttribution />

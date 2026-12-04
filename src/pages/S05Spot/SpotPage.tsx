@@ -25,7 +25,8 @@ import { useToast } from '@/components/common/useToast';
 import { ReasonDialog } from '@/pages/S21Admin/ReasonDialog';
 import { spotPhotoCredit } from '@/constants/spotPhotos';
 import { isDemoSpot, SpotTypeLabels } from '@/constants/spots';
-import { useCurrentUser } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks/useAuth';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
 import { errorMessage } from '@/lib/errorMessage';
 import { ActionIcons, ListIcons, PostIcons, ShopIcons, StateIcons } from '@/lib/icons';
 import type { SpotDetail } from '@/types/models';
@@ -39,7 +40,8 @@ export function SpotPage() {
   const { spotId: raw = '' } = useParams();
   const spotId = Number(raw);
   const navigate = useNavigate();
-  const user = useCurrentUser();
+  // （v28、K79）ゲスト（user が null）も見られる
+  const { user } = useAuth();
   const toast = useToast();
   const queryClient = useQueryClient();
   const [deactivateOpen, setDeactivateOpen] = useState(false);
@@ -68,7 +70,7 @@ export function SpotPage() {
       <PageHeader
         title={data?.name ?? 'スポット'}
         right={
-          user.role === 'admin' && data?.isActive ? (
+          user?.role === 'admin' && data?.isActive ? (
             <DropdownMenu
               label="管理者の操作"
               items={[
@@ -114,6 +116,7 @@ export function SpotPage() {
 
 function SpotDetailView({ spot }: { spot: SpotDetail }) {
   const navigate = useNavigate();
+  const requireLogin = useRequireLogin();
   const PostIcon = PostIcons.post;
   const Ticket = ShopIcons.campaign;
   const [listOpen, setListOpen] = useState(false);
@@ -183,7 +186,7 @@ function SpotDetailView({ spot }: { spot: SpotDetail }) {
             icon={ListIcons.add}
             fullWidth
             disabled={!spot.isActive}
-            onClick={() => setListOpen(true)}
+            onClick={() => requireLogin(() => setListOpen(true))}
           >
             リストに追加
           </Button>
@@ -191,7 +194,7 @@ function SpotDetailView({ spot }: { spot: SpotDetail }) {
             icon={PostIcon}
             fullWidth
             disabled={!spot.isActive}
-            onClick={() => navigate(`/posts/new?spot=${spot.id}`)}
+            onClick={() => requireLogin(() => navigate(`/posts/new?spot=${spot.id}`))}
           >
             ここに投稿
           </Button>
@@ -215,7 +218,7 @@ function SpotDetailView({ spot }: { spot: SpotDetail }) {
 
 // 投稿を新しい順に20件ずつ（BR-21）
 function SpotPosts({ spotId }: { spotId: number }) {
-  const user = useCurrentUser();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const posts = useInfiniteQuery({
     queryKey: queryKeys.spot.posts(spotId),
@@ -244,7 +247,7 @@ function SpotPosts({ spotId }: { spotId: number }) {
                 <SpotPostCard
                   post={post}
                   menu={
-                    post.author.id === user.id ? (
+                    post.author.id === user?.id ? (
                       <DropdownMenu
                         items={[
                           {

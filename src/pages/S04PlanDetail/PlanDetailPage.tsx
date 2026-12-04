@@ -17,7 +17,8 @@ import { useToast } from '@/components/common/useToast';
 import { Messages, savedToListMessage, Toasts, UiMessages } from '@/constants/messages';
 import { listErrorMessage } from '@/hooks/useListMutations';
 import { formatTitle } from '@/lib/format';
-import { useCurrentUser } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks/useAuth';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
 import { errorMessage } from '@/lib/errorMessage';
 import {
   ActionIcons,
@@ -38,7 +39,9 @@ import styles from './PlanDetailPage.module.css';
 export function PlanDetailPage() {
   const { planId = '' } = useParams();
   const navigate = useNavigate();
-  const user = useCurrentUser();
+  // （v28、K79）ゲスト（user が null）も公開中のプランを見られる
+  const { user } = useAuth();
+  const requireLogin = useRequireLogin();
   const toast = useToast();
   const queryClient = useQueryClient();
   const [confirmUnpublish, setConfirmUnpublish] = useState(false);
@@ -85,7 +88,7 @@ export function PlanDetailPage() {
   // （v11）経路順の地図（BR-22）。スマホ・タブレットは初めは閉じ、「経路順を地図で見る」で開く
   const [routeOpen, setRouteOpen] = useState(false);
   const stops = useMemo(() => toRouteStops(data?.blocks ?? []), [data?.blocks]);
-  const own = data ? data.author.id === user.id : false;
+  const own = data && user ? data.author.id === user.id : false;
 
   const menu: MenuItem[] = [];
   if (data && own) {
@@ -135,7 +138,9 @@ export function PlanDetailPage() {
               <Button
                 variant="secondary"
                 icon={ActionIcons.copy}
-                onClick={() => navigate(`/plans/new?step=blocks&from=${data.id}`)}
+                onClick={() =>
+                  requireLogin(() => navigate(`/plans/new?step=blocks&from=${data.id}`))
+                }
               >
                 コピーして編集
               </Button>
@@ -144,7 +149,7 @@ export function PlanDetailPage() {
                 icon={ListIcons.newList}
                 loading={saveToList.isPending}
                 disabled={!data.blocks.some((b) => b.type === 'spot')}
-                onClick={() => saveToList.mutate()}
+                onClick={() => requireLogin(() => saveToList.mutate())}
               >
                 スポットをリストに保存
               </Button>

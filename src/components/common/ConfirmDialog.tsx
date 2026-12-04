@@ -8,6 +8,7 @@ type Props = {
   title: string;
   message: string;
   confirmLabel: string;
+  cancelLabel?: string; // （v28）省略時は「キャンセル」。ログインの確認では「やめる」（6.5）
   danger?: boolean;
   loading?: boolean;
   onConfirm: () => void;
@@ -19,6 +20,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
+  cancelLabel = 'キャンセル',
   danger = false,
   loading = false,
   onConfirm,
@@ -52,7 +54,7 @@ export function ConfirmDialog({
         </p>
         <div className={styles.actions}>
           <Button variant="secondary" onClick={onCancel} disabled={loading}>
-            キャンセル
+            {cancelLabel}
           </Button>
           <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} loading={loading}>
             {confirmLabel}
