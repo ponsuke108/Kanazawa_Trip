@@ -33,14 +33,38 @@ describe('モックの並び順（9.7）', () => {
   });
 
   it('ランキング（BR-11）：総合は plan-2、plan-1、plan-4 の順', async () => {
-    const items = await mockApi.getRanking({ type: 'overall', limit: 20 });
+    const items = await mockApi.getRanking({ choice: { type: 'overall' }, limit: 20 });
     expect(items.map((p) => p.id)).toEqual(['mock-plan-2', 'mock-plan-1', 'mock-plan-4']);
     expect(items.map((p) => p.likeCount)).toEqual([8, 5, 2]);
   });
 
   it('ランキング（BR-11）：定番以外は plan-1、plan-4 の順', async () => {
-    const items = await mockApi.getRanking({ type: 'minor', limit: 20 });
+    const items = await mockApi.getRanking({ choice: { type: 'minor' }, limit: 20 });
     expect(items.map((p) => p.id)).toEqual(['mock-plan-1', 'mock-plan-4']);
+  });
+
+  it('ランキング（v25、K76）：タグはそのタグが付いたプランだけを、いいね数の順に出す', async () => {
+    const items = await mockApi.getRanking({ choice: { type: 'tag', tagId: 3 }, limit: 20 });
+    expect(items.map((p) => p.id)).toEqual(['mock-plan-1', 'mock-plan-4']);
+    const none = await mockApi.getRanking({ choice: { type: 'tag', tagId: 7 }, limit: 20 });
+    expect(none).toEqual([]);
+  });
+
+  it('ランキング（v25、K76）：秋は、秋に付いたいいねのあるプランだけを出す', async () => {
+    // テスト太郎は10月に plan-1 と plan-4 にいいねしている
+    const autumn = await mockApi.getRanking({
+      choice: { type: 'season', season: 'autumn' },
+      limit: 20,
+    });
+    const ids = autumn.map((p) => p.id);
+    expect(ids).toContain('mock-plan-1');
+    expect(ids).toContain('mock-plan-4');
+    expect(ids).not.toContain('mock-plan-3'); // 下書き
+  });
+
+  it('ランキング（v25）：件数は limit まで', async () => {
+    const items = await mockApi.getRanking({ choice: { type: 'overall' }, limit: 2 });
+    expect(items).toHaveLength(2);
   });
 
   it('下書きは本人のマイページにだけ出る', async () => {

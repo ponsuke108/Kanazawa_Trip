@@ -29,6 +29,9 @@ import type {
   SearchResult,
 } from '@/types/models';
 
+import { RANKING_MAX, SEASON_MONTHS, type RankingChoice } from '@/lib/ranking';
+
+// S-01 から使う、総合と定番以外だけの書き方（v25 からは RankingChoice も受け取る）
 export type RankingType = 'overall' | 'minor';
 
 const PAGE_SIZE = 20; // BR-01
@@ -53,23 +56,37 @@ export async function searchPlans({
   };
 }
 
-// BR-11：公開中だけ。いいね数が多い順、同数なら公開日時が新しい順
+// BR-11：公開中だけ。いいね数が多い順、同数なら公開日時が新しい順。
+// （v25、K76）季節は、その季節の月に付いたいいねの数が多い順（Supabase の関数 ranking_by_season）。
+// タグは、そのタグが付いたプランだけ。件数は最大100件
 export async function getRanking({
   type,
   limit,
 }: {
-  type: RankingType;
+  type: RankingType | RankingChoice;
   limit: number;
 }): Promise<PlanSummary[]> {
-  if (USE_MOCK) return mockApi.getRanking({ type, limit });
+  const choice: RankingChoice = typeof type === 'string' ? { type } : type;
+  const max = Math.min(Math.max(limit, 1), RANKING_MAX);
+  if (USE_MOCK) return mockApi.getRanking({ choice, limit: max });
+  if (choice.type === 'season') {
+    const rows = await fetchRows(
+      getSupabase().rpc('ranking_by_season', {
+        p_months: SEASON_MONTHS[choice.season],
+        p_limit: max,
+      }),
+    );
+    return rows.map((r) => toSummary(r, imageUrlOf));
+  }
   let q = getSupabase().from('plan_summaries').select('*').eq('status', 'published');
-  if (type === 'minor') q = q.eq('has_minor_spot', true);
+  if (choice.type === 'minor') q = q.eq('has_minor_spot', true);
+  if (choice.type === 'tag') q = q.contains('tag_ids', [choice.tagId]);
   const rows = await fetchRows(
     q
       .order('like_count', { ascending: false })
       .order('published_at', { ascending: false })
       .order('id')
-      .limit(limit),
+      .limit(max),
   );
   return rows.map((r) => toSummary(r, imageUrlOf));
 }
