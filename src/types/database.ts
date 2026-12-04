@@ -835,6 +835,27 @@ export type Database = {
         Args: { p_post: Json };
         Returns: { post_id: string; reward_id: string }[];
       };
+      ranking_by_season: {
+        Args: { p_limit?: number; p_months: number[] };
+        Returns: {
+          author_name: string;
+          cover_image_path: string;
+          created_at: string;
+          has_minor_spot: boolean;
+          id: string;
+          like_count: number;
+          published_at: string;
+          season_like_count: number;
+          source_plan_id: string;
+          spot_count: number;
+          spot_names: string[];
+          status: string;
+          tag_ids: number[];
+          title: string;
+          updated_at: string;
+          user_id: string;
+        }[];
+      };
       search_plans: {
         Args: { p_page?: number; p_page_size?: number; p_tag_ids?: number[] };
         Returns: {

@@ -185,6 +185,7 @@ export const UiMessages = {
   noPlans: 'まだプランがありません',
   noSearchResults: '条件に合うプランが見つかりませんでした',
   noRanking: 'まだランキングに入るプランがありません',
+  noSeasonRanking: 'この季節のいいねは、まだありません', // （v25、K76）
   noLikedPlans: 'いいねしたプランはまだありません',
   emptyBlocks: 'スポットを追加して旅の流れを作りましょう',
   blocksLimit: 'ブロックは30個までです',

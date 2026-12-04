@@ -6,6 +6,7 @@ import { sortApplications } from '@/api/mappers';
 import { spotPhotoUrl } from '@/constants/spotPhotos';
 import { validatePlan } from '@/lib/blocks';
 import { distanceKm, isInKanazawa } from '@/lib/geo';
+import { SEASON_MONTHS, type RankingChoice } from '@/lib/ranking';
 import {
   MOCK_SHOP,
   MOCK_TARO,
@@ -559,6 +560,27 @@ function validateBeforeSave(input: SavePlanInput): void {
 
 // ---- 関数（10.3） ----
 
+// （v25）季節のいいねの数。日時のある likes はその月で数え、日時のない otherLikes は
+// プランIDから決まる月に順に割り当てる（モックだけの決め方。毎回同じ結果になる）
+function mockSeasonLikeCount(plan: StoredPlan, months: number[]): number {
+  const monthOf = (iso: string) =>
+    Number(
+      new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'Asia/Tokyo' }).format(
+        new Date(iso),
+      ),
+    );
+  const dated = state.likes.filter(
+    (l) => l.planId === plan.id && months.includes(monthOf(l.createdAt)),
+  ).length;
+  let seed = 0;
+  for (const ch of plan.id) seed = (seed * 31 + ch.charCodeAt(0)) % 12;
+  let others = 0;
+  for (let k = 0; k < plan.otherLikes; k += 1) {
+    if (months.includes(((seed + k * 5) % 12) + 1)) others += 1;
+  }
+  return dated + others;
+}
+
 export const mockApi = {
   async getTags(): Promise<Tag[]> {
     await delay();
@@ -603,21 +625,32 @@ export const mockApi = {
     };
   },
 
-  // BR-11
+  // BR-11（v25：季節とタグ。K76）
   async getRanking({
-    type,
+    choice,
     limit,
   }: {
-    type: 'overall' | 'minor';
+    choice: RankingChoice;
     limit: number;
   }): Promise<PlanSummary[]> {
     await delay();
     requireUser();
+    const months = choice.type === 'season' ? SEASON_MONTHS[choice.season] : null;
+    const seasonLikes = new Map<string, number>();
+    if (months) {
+      for (const plan of published()) seasonLikes.set(plan.id, mockSeasonLikeCount(plan, months));
+    }
     return published()
       .map(toSummary)
-      .filter((s) => type === 'overall' || s.hasMinorSpot)
+      .filter((s) => {
+        if (choice.type === 'minor') return s.hasMinorSpot;
+        if (choice.type === 'tag') return s.tagIds.includes(choice.tagId);
+        if (months) return (seasonLikes.get(s.id) ?? 0) > 0;
+        return true;
+      })
       .sort(
         (a, b) =>
+          (seasonLikes.get(b.id) ?? 0) - (seasonLikes.get(a.id) ?? 0) ||
           b.likeCount - a.likeCount ||
           byTimeDesc(a.publishedAt, b.publishedAt) ||
           a.id.localeCompare(b.id),

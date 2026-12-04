@@ -5,6 +5,111 @@
   padding: var(--space-4);
 }
 
+/* （v25、K76）選び方：基本・季節・テーマ・天気の4つのまとまり。どれか1つを選ぶ */
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* まとまりの名前：明朝の小さな字、前に金のひし形 */
+.rowLabel {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  width: calc(var(--space-6) * 2);
+  color: var(--color-text-sub);
+  font-family: var(--font-family-mincho);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.rowLabel::before {
+  content: '';
+  width: var(--space-1);
+  height: var(--space-1);
+  background: var(--color-accent);
+  transform: rotate(45deg);
+}
+
+/* スマホ・タブレットは1行で横にすべらせる。端を少しだけ見せて、続きがあるとわかるようにする */
+.chips {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-right: calc(var(--space-4) * -1);
+  padding-right: var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* 基本と季節の札（見た目は TagChip に合わせる） */
+.chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.chip:hover {
+  border-color: var(--color-accent);
+}
+
+.chip:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.on {
+  border-color: var(--color-primary);
+  background: var(--color-primary-weak);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* 今の季節のしるし */
+.now {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: var(--font-size-2xs);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.more {
+  align-self: center;
+  max-width: 400px;
+}
+
 .lead {
   color: var(--color-text-sub);
   font-size: var(--font-size-sm);
@@ -37,9 +142,12 @@
 
 /* （K75）PC：切り替えは横に広げすぎず、左に寄せる */
 @media (min-width: 1024px) {
-  .main > [role='tablist'] {
-    align-self: flex-start;
-    width: 400px;
+  /* PC：札は折り返して並べる */
+  .chips {
+    flex-wrap: wrap;
+    margin-right: 0;
+    padding-right: 0;
+    overflow: visible;
   }
 
   .main {
