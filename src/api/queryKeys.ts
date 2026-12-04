@@ -36,8 +36,8 @@ export const queryKeys = {
   plans: {
     all: ['plans'] as const,
     search: (tagIds: number[]) => ['plans', 'search', tagIds] as const,
-    ranking: (type: 'overall' | 'minor', limit: number) =>
-      ['plans', 'ranking', type, limit] as const,
+    // （v25）type は rankingKey()（overall、minor、season-winter、tag-3 など）
+    ranking: (type: string, limit: number) => ['plans', 'ranking', type, limit] as const,
     detail: (planId: string) => ['plans', 'detail', planId] as const,
     mine: ['plans', 'mine'] as const,
     liked: ['plans', 'liked'] as const,
