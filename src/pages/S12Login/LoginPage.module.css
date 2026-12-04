@@ -1,123 +1,271 @@
-/* S-12 ログイン・登録（要件定義書 7.7、v23）。背景は名所の写真（PhotoBackdrop）。
-   その上に白い明朝の題字と、白い入力の箱を重ねる */
+/* S-12 ログイン・登録（要件定義書 7.7）。（v29、K80）見た目は「のれん」。
+   上は茶屋街の写真の帯に、のれん棒からさげた臙脂ののれん3枚と、両わきの提灯。
+   下は和紙の地（body の和紙をそのまま見せる）に、白い紙の入力の箱。さかいに青海波と、おちゃねこ */
 .theme {
-  /* 外側のレイアウト（AppLayout）の地を透明にして、後ろの写真を見せる */
-  --color-bg: transparent;
-
   position: relative;
-  isolation: isolate;
   min-height: 100dvh;
-  color: var(--color-on-brand);
+  color: var(--color-text);
 }
 
-/* ヘッダー：写真の上に、白い明朝の見出しだけ */
+/* ヘッダー：和紙の地に、明朝の見出しだけ */
 .theme header {
   border-bottom: none;
   background: transparent;
 }
 
 .theme header h1 {
-  color: var(--color-on-brand);
+  color: var(--color-primary);
+  font-family: var(--font-family-mincho);
   letter-spacing: 0.2em;
-  text-shadow: var(--shadow-snow-text);
 }
 
 .main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-5) var(--space-4) var(--space-6);
 }
 
-/* ---- 題字：縦書きのサイト名と落款、左にひとこと（右から左へ読む） ---- */
-.logo {
-  /* Logo 部品は --color-primary の色で書かれるので、ここだけ白にする */
-  --color-primary: var(--color-surface);
-
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: flex-start;
-  justify-content: center;
-  gap: var(--space-5);
-  padding: var(--space-3) 0 0;
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.title {
+/* ---- 上：写真の帯と、のれん ---- */
+.stage {
+  position: relative;
+  isolation: isolate;
+  height: calc(var(--space-6) * 8);
+  overflow: hidden;
+}
+
+.stageInner {
+  position: relative;
+  height: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* のれん：棒の下に3枚。すそは少し短く切りそろえる */
+.noren {
+  position: absolute;
+  top: 0;
+  left: 50%;
   display: flex;
-  flex-direction: column;
+  gap: var(--space-1);
+  width: min(64%, 360px);
+  height: 58%;
+  padding-top: var(--space-1);
+  translate: -50% 0;
+}
+
+.rod {
+  position: absolute;
+  top: var(--space-1);
+  left: calc(-1 * var(--space-4));
+  right: calc(-1 * var(--space-4));
+  z-index: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-noren-rod);
+}
+
+/* 1枚ののれん。上に、棒を通す輪（乳）を3つ。風を受けて、すそが少しずつ揺れる */
+.panel {
+  position: relative;
+  display: flex;
+  flex: 1;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
+  padding: var(--space-4) 0 var(--space-3);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  transform-origin: 50% 0;
+  animation:
+    noren-in 0.9s var(--ease-out) both,
+    noren-sway 5.2s 0.9s ease-in-out infinite;
 }
 
-.title > span:not(.seal) {
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: var(--space-2);
+  background:
+    linear-gradient(var(--color-brand-dark), var(--color-brand-dark)) 0 0 / 18% 100% no-repeat,
+    linear-gradient(var(--color-brand-dark), var(--color-brand-dark)) 50% 0 / 18% 100% no-repeat,
+    linear-gradient(var(--color-brand-dark), var(--color-brand-dark)) 100% 0 / 18% 100% no-repeat;
+}
+
+.panel:nth-child(3) {
+  animation-delay: 0.1s, 1.3s;
+}
+
+.panel:nth-child(4) {
+  animation-delay: 0.2s, 1.7s;
+}
+
+.crest {
+  width: var(--space-6);
+  height: var(--space-6);
+  color: var(--color-on-brand-sub);
+}
+
+.norenTitle,
+.norenSub {
   font-family: var(--font-family-mincho);
-  font-size: var(--font-size-2xl);
   letter-spacing: 0.24em;
-  text-shadow: var(--shadow-snow-text);
   writing-mode: vertical-rl;
 }
 
-.mark {
-  color: var(--color-surface);
-  opacity: 0.85;
+.norenTitle {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
 }
 
-/* 落款：朱の四角に白抜きの「金沢」。少し傾けて押したように */
+.norenSub {
+  color: var(--color-on-brand-sub);
+  font-size: var(--font-size-lg);
+}
+
+/* 落款：白い四角に臙脂の字。のれんの上に押したように */
 .seal {
   display: inline-flex;
+  align-self: flex-end;
   align-items: center;
   justify-content: center;
-  width: calc(var(--tap-min) - var(--space-2));
-  height: calc(var(--tap-min) - var(--space-2));
+  width: var(--space-5);
+  height: var(--space-5);
   border-radius: calc(var(--radius-sm) / 2);
-  background: var(--color-brand);
-  color: var(--color-on-brand);
+  background: var(--color-on-brand);
+  color: var(--color-brand);
   font-family: var(--font-family-mincho);
   font-size: var(--font-size-xs);
   font-weight: 700;
-  line-height: 1.1;
-  writing-mode: vertical-rl;
   rotate: -5deg;
-  box-shadow: var(--shadow-snow-soft);
+  animation: stamp 0.35s 1.2s ease-out both;
 }
 
-/* ひとこと：縦書き2行。サイト名より少し下げて始める */
-.lead {
-  display: flex;
-  flex-direction: row-reverse;
-  gap: var(--space-2);
-  padding-top: calc(var(--space-6) + var(--space-5));
+/* 提灯：のれんの両わきにさげる。字は和紙の上に臙脂の明朝 */
+.lantern {
+  position: absolute;
+  top: var(--space-2);
+  display: grid;
+  width: var(--space-6);
+  transform-origin: 50% 0;
+  animation: lantern-swing 4.4s ease-in-out infinite;
+}
+
+.lantern > * {
+  grid-area: 1 / 1;
+}
+
+.lanternLeft {
+  left: var(--space-3);
+}
+
+.lanternRight {
+  right: var(--space-3);
+  animation-delay: 0.8s;
+}
+
+.lanternChar {
+  align-self: center;
+  justify-self: center;
+  padding-top: var(--space-1);
+  color: var(--color-brand);
   font-family: var(--font-family-mincho);
   font-size: var(--font-size-sm);
-  letter-spacing: 0.16em;
+  font-weight: 700;
+}
+
+/* ひとこと：写真の帯の左下に、白い明朝で */
+.lead {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-5);
+  max-width: 52%;
+  color: var(--color-on-brand);
+  font-family: var(--font-family-mincho);
+  font-size: var(--font-size-sm);
+  line-height: 1.7;
+  letter-spacing: 0.08em;
   text-shadow: var(--shadow-snow-text);
 }
 
 .lead > span {
-  writing-mode: vertical-rl;
+  display: block;
 }
 
-.lead > span + span {
-  padding-top: var(--space-5);
+/* ---- 下：和紙の地 ---- */
+.ground {
+  position: relative;
+  flex: 1;
+  padding: 0 var(--space-4);
 }
 
-/* （v21）マスコット「おちゃねこ」：ひとことの左下に、ちょこんと座る。上に名前と役割（K73） */
+/* さかいの青海波の帯 */
+.wave {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  left: 0;
+  right: 0;
+  height: var(--space-4);
+  background: url('../../assets/art/seigaiha-gold.svg') 0 0 / 32px 16px repeat-x;
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+/* おちゃねこと吹き出し：猫はさかいの上に座り、上半分が写真にかかる */
+.greet {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-height: var(--space-6);
+}
+
+.bubble {
+  position: relative;
+  max-width: 15em;
+  margin-bottom: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
+  word-break: auto-phrase;
+  animation: pop 0.4s 1.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
 .mascot {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  align-self: flex-end;
   align-items: center;
-  gap: var(--space-1);
-  width: calc(var(--space-6) * 3);
-  margin: 0;
+  margin: calc(-1 * (var(--space-6) * 3 + var(--space-5))) 0 0;
+  animation: peek 0.5s 1.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
 .mascotCaption {
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: var(--color-surface);
+  color: var(--color-on-brand);
   font-family: var(--font-family-mincho);
   text-align: center;
   text-shadow: var(--shadow-snow-text);
@@ -134,7 +282,20 @@
   line-height: 1.4;
 }
 
-/* ---- 入力の箱：白い地に、上に金箔の線。切り替えと入力欄 ---- */
+.mascotSeat {
+  position: relative;
+  display: block;
+}
+
+.bowl {
+  position: absolute;
+  left: calc(-1 * var(--space-4));
+  bottom: 0;
+  width: var(--space-6);
+  height: var(--space-6);
+}
+
+/* ---- 入力の箱：白い紙。四辺に1pxの枠、四隅に金の角飾り ---- */
 .card {
   display: flex;
   flex-direction: column;
@@ -142,12 +303,19 @@
   padding: var(--space-5) var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
-  background-image: linear-gradient(var(--color-accent), var(--color-accent));
-  background-repeat: no-repeat;
-  background-size: 100% 3px;
+  background:
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 0 / var(--space-4) 2px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 0 / 2px var(--space-4) no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 100% 0 / var(--space-4) 2px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 100% 0 / 2px var(--space-4) no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / var(--space-4) 2px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 2px var(--space-4) no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 100% 100% / var(--space-4) 2px
+      no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 100% 100% / 2px var(--space-4)
+      no-repeat,
+    var(--color-surface);
   color: var(--color-text);
-  box-shadow: var(--shadow-snow-raised);
 }
 
 .form {
@@ -159,6 +327,7 @@
 /* 送るボタン：明朝で少し大きく */
 .form button[type='submit'] {
   min-height: calc(var(--tap-min) + var(--space-1));
+  font-family: var(--font-family-mincho);
   font-size: var(--font-size-lg);
   letter-spacing: 0.2em;
 }
@@ -172,13 +341,18 @@
   font-size: var(--font-size-sm);
 }
 
-/* 案内：箱の下に、背景の上の白い文字で */
+/* 水引：箱の下の区切り */
+.knot {
+  align-self: center;
+  width: calc(var(--space-6) + var(--space-4));
+  height: var(--space-5);
+}
+
 .notice {
-  color: var(--color-on-brand);
+  color: var(--color-text-sub);
   font-size: var(--font-size-sm);
   text-align: center;
   text-wrap: balance;
-  text-shadow: var(--shadow-snow-text);
 }
 
 /* （v28、K79）ログインせずに見る */
@@ -192,12 +366,20 @@
   gap: var(--space-1);
   min-height: 44px;
   padding: 0 var(--space-3);
-  color: var(--color-on-brand);
+  color: var(--color-primary);
   font-size: var(--font-size-md);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-shadow: var(--shadow-snow-text);
+}
+
+/* 写真の出典：和紙の上なので、墨のうすい色で */
+.credit {
+  padding-bottom: var(--space-6);
+}
+
+.credit p {
+  color: var(--color-text-sub);
 }
 
 /* ---- 手触り：押したときの反応 ---- */
@@ -309,37 +491,8 @@
   box-shadow: none;
 }
 
-/* ---- 動き（7.7）。ずっと動くのは背景の雪だけ。ほかは開いたときと操作したときに一度だけ動く。
+/* ---- 動き（7.7）。ずっと動くのは、のれん、提灯、湯気、舞う金箔だけ（ゆっくり小さく）。
    入力の箱は動かさず、開いてすぐ入力できるようにする ---- */
-
-/* 開いたとき：雪の結晶がひとつ、左右に揺れながら落ちてくる */
-.mark {
-  animation: drift 1.6s ease-out both;
-}
-
-/* サイト名を、筆で書くように上から下へ現す */
-.title > span:not(.seal) {
-  animation: write 1.3s 0.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
-}
-
-/* ひとことも1行ずつ、右の行から */
-.lead > span {
-  animation: write 0.9s 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
-}
-
-.lead > span + span {
-  animation-delay: 2.1s;
-}
-
-/* 書き終えたら落款を押す */
-.seal {
-  animation: stamp 0.35s 1.8s ease-out both;
-}
-
-/* 落款を押したあと、おちゃねこがぴょこっと顔を出す（一度だけ）。そのあとの動きは MascotSprite（K68） */
-.mascot {
-  animation: peek 0.5s 2.2s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
 
 /* 切り替えたとき：表示名の欄だけを開閉する。閉じているときは form の gap も打ち消す */
 .nameSlot {
@@ -385,37 +538,47 @@
   animation: shakeB 0.45s ease-out;
 }
 
-@keyframes drift {
-  0% {
+@keyframes noren-in {
+  from {
     opacity: 0;
-    transform: translate(-14px, -48px) rotate(-40deg);
-  }
-
-  30% {
-    opacity: 1;
-    transform: translate(9px, -30px) rotate(0deg);
-  }
-
-  60% {
-    transform: translate(-5px, -12px) rotate(35deg);
-  }
-
-  85% {
-    transform: translate(2px, -3px) rotate(52deg);
-  }
-
-  100% {
-    transform: translate(0, 0) rotate(60deg);
+    transform: scaleY(0.7);
   }
 }
 
-@keyframes write {
-  from {
-    clip-path: inset(-10% -30% 100% -30%);
+/* すそだけが揺れるよう、上を支点に少し傾ける */
+@keyframes noren-sway {
+  0%,
+  100% {
+    transform: skewX(0deg);
   }
 
-  to {
-    clip-path: inset(-10% -30% -10% -30%);
+  50% {
+    transform: skewX(-2.5deg);
+  }
+}
+
+@keyframes lantern-swing {
+  0%,
+  100% {
+    rotate: -3deg;
+  }
+
+  50% {
+    rotate: 3deg;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+@keyframes peek {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.8);
   }
 }
 
@@ -432,13 +595,6 @@
 
   100% {
     scale: 1;
-  }
-}
-
-@keyframes peek {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.8);
   }
 }
 
@@ -478,15 +634,15 @@
 
 /* 動きを減らす設定の人には、最初から止まった状態で見せる */
 @media (prefers-reduced-motion: reduce) {
-  .mark,
-  .title > span:not(.seal),
-  .lead > span,
+  .panel,
+  .lantern,
   .seal,
+  .bubble,
+  .mascot,
   .form [id$='-hint'],
   .form [id$='-error'],
   .shakeA,
-  .shakeB,
-  .mascot {
+  .shakeB {
     animation: none;
   }
 
@@ -500,51 +656,64 @@
   }
 }
 
-/* タブレット：中央に幅480pxの列 */
+/* タブレット：写真の帯を少し高く */
 @media (min-width: 768px) {
-  .main {
-    width: 100%;
-    max-width: 480px;
-    margin: 0 auto;
+  .stage {
+    height: calc(var(--space-6) * 9);
+  }
+
+  .lanternLeft {
+    left: var(--space-5);
+  }
+
+  .lanternRight {
+    right: var(--space-5);
   }
 }
 
-/* PC：左に題字、右に入力の箱を並べ、画面の高さの中央に置く（7.8、v23） */
+/* PC：サイトのヘッダーがない画面なので、戻るボタンと見出しを画面のいちばん上に置く（7.8） */
 @media (min-width: 1024px) {
   .theme header {
-    display: none;
+    top: 0;
   }
 
-  .main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-    align-items: center;
-    gap: var(--space-5) calc(var(--space-6) * 2);
-    max-width: 960px;
-    min-height: 100dvh;
-    padding: var(--space-6) var(--space-5);
-    align-content: center;
+  .stage {
+    height: calc(var(--space-6) * 11);
   }
 
-  .logo {
-    grid-row: span 2;
-    padding: 0;
+  .stageInner {
+    max-width: 720px;
   }
 
-  .title > span:not(.seal) {
-    font-size: calc(var(--font-size-2xl) + var(--space-2));
+  .noren {
+    width: 440px;
+    height: 62%;
+  }
+
+  .norenTitle {
+    font-size: var(--font-size-2xl);
+  }
+
+  .crest {
+    width: calc(var(--space-6) + var(--space-3));
+    height: calc(var(--space-6) + var(--space-3));
+  }
+
+  .lantern {
+    width: calc(var(--space-6) + var(--space-3));
+  }
+
+  .lanternChar {
+    font-size: var(--font-size-md);
   }
 
   .lead {
+    left: var(--space-5);
+    max-width: 14em;
     font-size: var(--font-size-md);
   }
 
   .card {
     padding: var(--space-6) var(--space-5);
-  }
-
-  .notice,
-  .main > p {
-    grid-column: 2;
   }
 }

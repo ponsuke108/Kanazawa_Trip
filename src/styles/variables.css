@@ -79,6 +79,9 @@
   --color-tea-foam: #b5c97a; /* お抹茶の泡 */
   --color-tea-gold: #d4a944; /* 金箔 */
   --color-tea-steam: rgb(91 102 117 / 0.45); /* 湯気の線 */
+  /* （v29、K80）S-12 ののれん。のれんの布は --color-brand（加賀臙脂） */
+  --color-noren-rod: #4a3220; /* のれん棒と提灯の枠（焦茶） */
+  --color-lantern: #f3e6c8; /* 提灯の和紙 */
 
   /* 写真の上に重ねる部品と、S-12 のお茶の絵（TeaScene）の色（要件定義書 7.2、7.7）。名前は v22 までのまま */
   --color-snow-page: #241f33; /* 列の外側 */
