@@ -155,12 +155,13 @@ where l.user_id = '00000000-0000-0000-0000-00000000000b';
 insert into results (name, ok, detail)
 select '非公開：検索から消える', count(*) = 1, count(*)::text from public.search_plans('{}');
 
--- 未ログイン（anon）は何も読めない
+-- 未ログイン（anon）は下書きを読めない（v28、K79：公開中のプランは読める）
 reset role;
 set local request.jwt.claim.sub = '';
 set local role anon;
 insert into results (name, ok, detail)
-select 'anon：プランは読めない', count(*) = 0, count(*)::text from public.plans;
+select 'anon：下書きのプランは読めない（v28）', count(*) = 0, count(*)::text
+from public.plans where status <> 'published';
 reset role;
 
 select no, ok, name, detail from results order by no;

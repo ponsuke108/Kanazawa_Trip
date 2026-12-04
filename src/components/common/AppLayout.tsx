@@ -18,6 +18,7 @@ type Props = {
   footer?: boolean; //地図をいっぱいに出す画面（S-13）と作成画面（S-06〜S-09）は出さない
   footerSources?: boolean; // フッターに出典の一覧を出す（S-01）
   wide?: boolean; // 内容を画面の幅いっぱいにする（S-01 の写真、S-13 の地図）。中の部品が自分で幅を決める
+  guestMenu?: boolean; // （v28、K79）ゲストにもヘッダーとフッターのメニューを出す。S-24 だけ出さない
   children: ReactNode;
 };
 
@@ -33,18 +34,28 @@ export function AppLayout({
   footer = true,
   footerSources = false,
   wide = false,
+  guestMenu = true,
   children,
 }: Props) {
   const toast = useContext(ToastContext);
   const { user } = useAuth();
-  // （v21）ログインしていれば、左下におちゃねこを出す（7.10、K73）
-  const guide = user ? (
-    <OchanekoGuide
-      above={
-        showTabBar && bottomBar ? 'both' : showTabBar ? 'tabbar' : bottomBar ? 'actionbar' : 'none'
-      }
-    />
-  ) : null;
+  // （v21）左下におちゃねこを出す（7.10、K73）。（v28、K79）ゲストにも出す。
+  // S-12（サイトの枠なし）は画面の中におちゃねこがいるので出さない
+  const guide =
+    user || site ? (
+      <OchanekoGuide
+        above={
+          showTabBar && bottomBar
+            ? 'both'
+            : showTabBar
+              ? 'tabbar'
+              : bottomBar
+                ? 'actionbar'
+                : 'none'
+        }
+      />
+    ) : null;
+  const menu = Boolean(user) || guestMenu;
   useEffect(() => {
     toast?.setTabBarVisible(showTabBar);
   }, [toast, showTabBar]);
@@ -61,14 +72,19 @@ export function AppLayout({
   return (
     <div className={`${styles.root} ${site ? styles.withSite : ''}`}>
       {site && (
-        <SiteHeader onPhone={siteHeaderOnPhone} phoneRight={siteHeaderRight} menu={Boolean(user)} />
+        <SiteHeader
+          onPhone={siteHeaderOnPhone}
+          phoneRight={siteHeaderRight}
+          menu={menu}
+          guest={!user}
+        />
       )}
       <div className={classes}>{children}</div>
       {site && footer && !bottomBar && (
         <div
           className={`${styles.footer} ${siteHeaderOnPhone ? '' : styles.footerPcOnly} ${showTabBar ? styles.footerAboveTabBar : ''}`}
         >
-          <SiteFooter sources={footerSources} links={Boolean(user)} />
+          <SiteFooter sources={footerSources} links={menu} />
         </div>
       )}
       {showTabBar && <BottomTabBar />}

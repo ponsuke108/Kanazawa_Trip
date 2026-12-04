@@ -254,13 +254,13 @@ insert into public.zz_check_results (name, ok, detail)
 select 'anon：プランの表は読めない', r <> 'ok' or (select count(*) from public.plans) = 0, r
 from public.zz_check_try('select * from public.plans') r;
 insert into public.zz_check_results (name, ok, detail)
-select 'anon：spot_summaries は読めない', r <> 'ok', r
+select 'anon：spot_summaries は読める（v28）', r = 'ok', r
 from public.zz_check_try('select * from public.spot_summaries') r;
 insert into public.zz_check_results (name, ok, detail)
 select 'anon：リストは読めない', r <> 'ok', r
 from public.zz_check_try('select * from public.lists') r;
 insert into public.zz_check_results (name, ok, detail)
-select 'anon：投稿は読めない', r <> 'ok', r
+select 'anon：非表示の投稿は読めない（v28）', r = 'ok' and (select count(*) from public.spot_posts where is_hidden) = 0, r
 from public.zz_check_try('select * from public.spot_posts') r;
 insert into public.zz_check_results (name, ok, detail)
 select 'anon：register_spot は呼べない', r <> 'ok', r
@@ -269,7 +269,7 @@ insert into public.zz_check_results (name, ok, detail)
 select 'anon：save_spot_post は呼べない', r <> 'ok', r
 from public.zz_check_try($q$select * from public.save_spot_post('{"spot_id": 8, "body": "x", "image_paths": ["a/b.jpg"]}')$q$) r;
 insert into public.zz_check_results (name, ok, detail)
-select 'anon：search_plans は呼べない', r <> 'ok', r
+select 'anon：search_plans は呼べる（v28）', r = 'ok', r
 from public.zz_check_try('select * from public.search_plans()') r;
 
 reset role;

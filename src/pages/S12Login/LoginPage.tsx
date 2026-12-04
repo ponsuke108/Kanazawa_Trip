@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { signIn, signUp } from '@/api/auth';
 import { isApiError } from '@/api/errors';
@@ -14,11 +14,11 @@ import { PhotoBackdrop, PhotoBackdropCredit } from '@/components/common/PhotoBac
 import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { TextField } from '@/components/common/TextField';
 import { useToast } from '@/components/common/useToast';
-import { AuthMessages, Toasts, UiMessages } from '@/constants/messages';
+import { AuthMessages, GuestMessages, Toasts, UiMessages } from '@/constants/messages';
 import { useAuth } from '@/hooks/useAuth';
 import { errorMessage } from '@/lib/errorMessage';
 import { ActionIcons, StateIcons } from '@/lib/icons';
-import { safeRedirect } from '@/lib/redirect';
+import { guestRedirect, safeRedirect } from '@/lib/redirect';
 import { validateAuth, type AuthErrors } from '@/pages/S12Login/validateAuth';
 import { TeaScene, type TeaState } from './TeaScene';
 import styles from './LoginPage.module.css';
@@ -187,12 +187,14 @@ export function LoginPage() {
 
   const title = mode === 'login' ? 'ログイン' : '新規登録';
   const Flake = StateIcons.snow;
+  const Forward = ActionIcons.forward;
 
   return (
     <div className={styles.theme}>
       <PhotoBackdrop />
       <AppLayout showTabBar={false} site={false}>
-        <PageHeader title={title} backTo={null} />
+        {/* （v28、K79）戻るボタン（履歴で戻る。履歴がなければ S-01） */}
+        <PageHeader title={title} />
         <main className={styles.main}>
           {/* 縦書きの題字。右にサイト名と落款、左にひとことを2行で（7.7） */}
           <div className={styles.logo}>
@@ -300,6 +302,13 @@ export function LoginPage() {
             </form>
           </div>
           <p className={styles.notice}>{AuthMessages.forgotPassword}</p>
+          {/* （v28、K79）ログインせずに見る：redirect がゲストの使える画面ならそこへ、そうでなければ S-01 */}
+          <p className={styles.guest}>
+            <Link to={guestRedirect(params.get('redirect'))} className={styles.guestLink}>
+              {GuestMessages.browseWithoutLogin}
+              <Forward size={18} aria-hidden="true" />
+            </Link>
+          </p>
           <PhotoBackdropCredit />
         </main>
         {tea && <TeaScene state={tea} onSkip={skipTea} />}

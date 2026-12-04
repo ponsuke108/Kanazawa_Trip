@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { isApiError } from '@/api/errors';
 import { searchPlaces } from '@/api/places';
@@ -11,8 +12,9 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { FullScreenLoading } from '@/components/common/FullScreenLoading';
 import { IconButton } from '@/components/common/IconButton';
 import { MapAttribution } from '@/components/map/MapAttribution';
-import { PlaceSearchMessages } from '@/constants/messages';
+import { GuestMessages, PlaceSearchMessages } from '@/constants/messages';
 import { SpotTypeLabels } from '@/constants/spots';
+import { useAuth } from '@/hooks/useAuth';
 import { errorMessage } from '@/lib/errorMessage';
 import { distanceKm } from '@/lib/geo';
 import { ActionIcons, StateIcons } from '@/lib/icons';
@@ -37,6 +39,10 @@ export function PlaceSearch({ open, onSelect, onClose }: Props) {
 }
 
 function PlaceSearchBody({ onSelect, onClose }: Omit<Props, 'open'>) {
+  // （v28、K79）Nominatim はログインしている人だけ（BR-19 の使用量を増やさないため）
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [input, setInput] = useState('');
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [coolingDown, setCoolingDown] = useState(false);
@@ -167,19 +173,38 @@ function PlaceSearchBody({ onSelect, onClose }: Omit<Props, 'open'>) {
               )}
             </section>
 
-            <div className={styles.osm}>
-              <p className={styles.hint}>{PlaceSearchMessages.searchLead}</p>
-              <Button
-                variant={noSiteSpots ? 'primary' : 'secondary'}
-                icon={ActionIcons.search}
-                fullWidth
-                disabled={coolingDown}
-                loading={places.isFetching}
-                onClick={searchOsm}
-              >
-                {PlaceSearchMessages.searchButton}
-              </Button>
-            </div>
+            {user ? (
+              <div className={styles.osm}>
+                <p className={styles.hint}>{PlaceSearchMessages.searchLead}</p>
+                <Button
+                  variant={noSiteSpots ? 'primary' : 'secondary'}
+                  icon={ActionIcons.search}
+                  fullWidth
+                  disabled={coolingDown}
+                  loading={places.isFetching}
+                  onClick={searchOsm}
+                >
+                  {PlaceSearchMessages.searchButton}
+                </Button>
+              </div>
+            ) : (
+              // （v28、K79）ゲストには検索ボタンの代わりにログインの案内（6.4 S-16）
+              <div className={styles.osm}>
+                <p className={styles.hint}>{GuestMessages.osmNeedsLogin}</p>
+                <Button
+                  variant="secondary"
+                  icon={ActionIcons.login}
+                  fullWidth
+                  onClick={() =>
+                    navigate(
+                      `/login?redirect=${encodeURIComponent(`${location.pathname}${location.search}`)}`,
+                    )
+                  }
+                >
+                  {GuestMessages.loginButton}
+                </Button>
+              </div>
+            )}
 
             {/* 入力を変えたら、前の言葉の候補は出さない */}
             {submitted !== null && submitted === keyword && (

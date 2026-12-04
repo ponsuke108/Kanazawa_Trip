@@ -393,8 +393,9 @@ insert into public.zz_check_results (name, ok, detail)
 select 'anon：check_campaign_eligibility は呼べない', r <> 'ok', r
 from public.zz_check_try($q$select * from public.check_campaign_eligibility(8, 36.5, 136.6, 10)$q$) r;
 insert into public.zz_check_results (name, ok, detail)
-select 'anon：お店・キャンペーンは読めない', r1 <> 'ok' and r2 <> 'ok', r1 || ' / ' || r2
-from public.zz_check_try('select * from public.shops') r1, public.zz_check_try('select * from public.campaigns') r2;
+-- （v28、K79）お店の名前とキャンペーンは読める。持ち主と申請は読めない
+select 'anon：お店の持ち主と申請は読めない（v28）', r1 <> 'ok' and r2 <> 'ok', r1 || ' / ' || r2
+from public.zz_check_try('select owner_id from public.shops') r1, public.zz_check_try('select * from public.shop_applications') r2;
 
 reset role;
 

@@ -13,7 +13,9 @@ import { Reveal } from '@/components/common/Reveal';
 import { SceneryShow } from '@/components/common/SceneryShow';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { YukitsuriArt } from '@/components/common/YukitsuriArt';
-import { UiMessages } from '@/constants/messages';
+import { GuestMessages, UiMessages } from '@/constants/messages';
+import { useAuth } from '@/hooks/useAuth';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
 import { errorMessage } from '@/lib/errorMessage';
 import {
   ActionIcons,
@@ -32,7 +34,13 @@ const TOP = 3; // BR-11：ホームには定番以外ランキングの上位3�
 const LEAD_LINES = UiMessages.homeLead.split(/(?<=、)/);
 
 // 3つの入口（6.4 S-01）。行き先は変えず、ひとことの説明を添える（v23）
-const ENTRIES: { to: string; label: string; note: string; icon: LucideIcon }[] = [
+const ENTRIES: {
+  to: string;
+  label: string;
+  note: string;
+  icon: LucideIcon;
+  needsLogin?: boolean;
+}[] = [
   {
     to: '/map',
     label: '地図で探す',
@@ -50,6 +58,7 @@ const ENTRIES: { to: string; label: string; note: string; icon: LucideIcon }[] =
     label: 'プランを作る',
     note: '行きたい場所を並べて、自分の旅程にする',
     icon: ActionIcons.create,
+    needsLogin: true, // （v28、K79）ゲストはログインの確認を出す
   },
 ];
 
@@ -80,6 +89,9 @@ const STEPS: { no: string; title: string; note: string; icon: LucideIcon }[] = [
 // サイトの入口として、名所の写真の大きな見出し、3つの入口、使い方、ランキング、フッター（出典）を並べる（7.11）
 export function HomePage() {
   const navigate = useNavigate();
+  // （v28、K79）ゲストには、マイページの代わりに「ログイン」を出す（6.4 S-01）
+  const { user } = useAuth();
+  const requireLogin = useRequireLogin();
   const ranking = useQuery({
     queryKey: queryKeys.plans.ranking('minor', TOP),
     queryFn: () => getRanking({ type: 'minor', limit: TOP }),
@@ -91,11 +103,19 @@ export function HomePage() {
       showTabBar={false}
       siteHeaderOnPhone
       siteHeaderRight={
-        <IconButton
-          icon={ActionIcons.mypage}
-          label="マイページ"
-          onClick={() => navigate('/mypage')}
-        />
+        user ? (
+          <IconButton
+            icon={ActionIcons.mypage}
+            label="マイページ"
+            onClick={() => navigate('/mypage')}
+          />
+        ) : (
+          <IconButton
+            icon={ActionIcons.login}
+            label={GuestMessages.login}
+            onClick={() => navigate('/login?redirect=%2F')}
+          />
+        )
       }
       footerSources
       wide
@@ -126,9 +146,17 @@ export function HomePage() {
         </section>
 
         <nav className={styles.entries} aria-label="このサイトでできること">
-          {ENTRIES.map(({ to, label, note, icon: Icon }, i) => (
+          {ENTRIES.map(({ to, label, note, icon: Icon, needsLogin }, i) => (
             <Reveal key={to} delay={i * 90} className={styles.entrySlot}>
-              <Link to={to} className={styles.entry}>
+              <Link
+                to={to}
+                className={styles.entry}
+                onClick={(e) => {
+                  if (!needsLogin || user) return;
+                  e.preventDefault();
+                  requireLogin(() => navigate(to));
+                }}
+              >
                 <span className={styles.entryIcon}>
                   <Icon size={24} aria-hidden="true" />
                 </span>

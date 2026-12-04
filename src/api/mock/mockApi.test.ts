@@ -86,9 +86,25 @@ describe('モックの並び順（9.7）', () => {
     await expect(mockApi.likePlan('mock-plan-2')).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 
-  it('ログインしていなければ UNAUTHORIZED', async () => {
+  it('ログインしていなければ、作る・変える操作は UNAUTHORIZED（BR-14）', async () => {
     await mockApi.signOut();
-    await expect(mockApi.getTags()).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    await expect(mockApi.likePlan('mock-plan-1')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    await expect(mockApi.hasLiked('mock-plan-1')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    await expect(mockApi.getLists()).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+  });
+
+  it('（v28、K79）ゲストは見る・探す機能を使え、下書きは読めない', async () => {
+    await mockApi.signOut();
+    expect((await mockApi.getTags()).length).toBeGreaterThan(0);
+    expect((await mockApi.getSpots()).length).toBeGreaterThan(0);
+    const all = await mockApi.searchPlans({ tagIds: [], page: 0 });
+    expect(all.items.length).toBeGreaterThan(0);
+    expect(all.items.every((p) => p.status === 'published')).toBe(true);
+    expect(await mockApi.getPlan('mock-plan-1')).not.toBeNull();
+    expect(await mockApi.getPlan('mock-plan-3')).toBeNull();
+    expect(
+      (await mockApi.getRanking({ choice: { type: 'overall' }, limit: 20 })).length,
+    ).toBeGreaterThan(0);
   });
 });
 

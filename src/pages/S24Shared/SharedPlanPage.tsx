@@ -48,7 +48,7 @@ export function SharedPlanPage() {
   const loginUrl = `/login?redirect=${encodeURIComponent(`/shared/${token}`)}`;
 
   return (
-    <AppLayout showTabBar={false}>
+    <AppLayout showTabBar={false} guestMenu={false}>
       <PageHeader title="共有されたプラン" showSiteName backTo={null} />
       <main className={styles.main}>
         {plan.isPending ? (

@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { hasLiked, likePlan, unlikePlan } from '@/api/likes';
 import { queryKeys } from '@/api/queryKeys';
 import { useToast } from '@/components/common/useToast';
+import { useAuth } from '@/hooks/useAuth';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
 import { errorMessage } from '@/lib/errorMessage';
 import { ActionIcons } from '@/lib/icons';
 import type { PlanDetail } from '@/types/models';
@@ -16,11 +18,15 @@ export function LikeButton({ plan, own }: Props) {
   const likedKey = queryKeys.likes.has(plan.id);
   const detailKey = queryKeys.plans.detail(plan.id);
   const Heart = ActionIcons.like;
+  // （v28、K79）ゲストには hasLiked を呼ばない。押すとログインの確認を出す（BR-14）
+  const { user } = useAuth();
+  const guest = user === null;
+  const requireLogin = useRequireLogin();
 
   const liked = useQuery({
     queryKey: likedKey,
     queryFn: () => hasLiked(plan.id),
-    enabled: !own,
+    enabled: !own && !guest,
   });
 
   const toggle = useMutation({
@@ -66,8 +72,8 @@ export function LikeButton({ plan, own }: Props) {
       className={`${styles.button} ${isLiked ? styles.liked : ''}`}
       aria-pressed={isLiked}
       aria-label={isLiked ? `いいねを取り消す（${plan.likeCount}）` : `いいね（${plan.likeCount}）`}
-      disabled={liked.isPending || toggle.isPending}
-      onClick={() => toggle.mutate(!isLiked)}
+      disabled={(!guest && liked.isPending) || toggle.isPending}
+      onClick={() => requireLogin(() => toggle.mutate(!isLiked))}
     >
       <Heart size={20} aria-hidden="true" fill={isLiked ? 'currentColor' : 'none'} />
       <span>{plan.likeCount}</span>
