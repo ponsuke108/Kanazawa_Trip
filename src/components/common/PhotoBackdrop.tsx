@@ -20,6 +20,21 @@ export function PhotoBackdrop() {
   );
 }
 
+// （v29、K80）S-12 ののれんの後ろに出す、帯の形の写真。置いた場所（position: relative の箱）いっぱいに出す
+export function PhotoBand() {
+  return (
+    <div className={styles.band} aria-hidden="true">
+      <img
+        src={spotPhotoUrl(SCENE.spotId) ?? ''}
+        srcSet={spotPhotoSrcSet(SCENE.spotId)}
+        sizes="100vw"
+        alt=""
+        className={styles.photo}
+      />
+    </div>
+  );
+}
+
 // 背面の写真の出典（作者、ライセンス、元のページへのリンク）
 export function PhotoBackdropCredit() {
   const credit = SpotPhotos[SCENE.spotId];

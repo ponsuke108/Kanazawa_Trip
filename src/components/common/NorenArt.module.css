@@ -1,0 +1,88 @@
+/* （v29、K80）S-12 ののれんまわりの飾りの絵（7.7、7.11） */
+.lantern {
+  overflow: visible;
+}
+
+.lanternCord {
+  fill: none;
+  stroke: var(--color-noren-rod);
+  stroke-width: 1.2;
+}
+
+.lanternCap {
+  fill: var(--color-noren-rod);
+}
+
+.lanternBody {
+  fill: var(--color-lantern);
+  stroke: var(--color-noren-rod);
+  stroke-width: 0.6;
+}
+
+.lanternRib {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 0.5;
+  opacity: 0.8;
+}
+
+.mizuhikiRed {
+  stroke: var(--color-brand);
+}
+
+.mizuhikiGold {
+  stroke: var(--color-accent);
+}
+
+.bowl {
+  overflow: visible;
+}
+
+.bowlBody {
+  fill: var(--color-tea-ohi);
+}
+
+.bowlRim {
+  fill: none;
+  stroke: var(--color-tea-ohi-rim);
+  stroke-width: 1.2;
+}
+
+.matcha {
+  fill: var(--color-tea-matcha);
+}
+
+/* 湯気：下からふわっと立って消える。2すじを少しずらす */
+.steam {
+  stroke: var(--color-tea-steam);
+}
+
+.steam path {
+  animation: steam 2.6s ease-in-out infinite;
+}
+
+.steam path + path {
+  animation-delay: 1.1s;
+}
+
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam path {
+    animation: none;
+  }
+}
