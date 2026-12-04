@@ -57,7 +57,8 @@ function ApplicationEntry() {
   return (
     <Link to="/official/apply" className={styles.search}>
       <Icon size={20} aria-hidden="true" />
-      お店として申請する
+      {/* （v28、K78）申請コードがないと申請できない */}
+      お店として申請する（申請コードをお持ちの方）
     </Link>
   );
 }

@@ -60,7 +60,8 @@ export const ShopMessages = {
   pending: '審査中です',
   pendingLead: '審査の結果はマイページに表示されます。しばらくお待ちください',
   rejected: (reason: string | null) => `申請が却下されました${reason ? `（${reason}）` : ''}`,
-  spotTaken: 'このスポットには、すでにお店があります。別のスポットを選んでください',
+  // （v28）スポットは申請コードで決まるので、選び直しは促さない
+  spotTaken: 'このスポットには、すでにお店があります',
   imageNotice:
     '画像は、お店が撮ったもの・権利を持つものだけを使ってください。生成AIで作った画像は使えません',
   noContentRequest:
@@ -75,6 +76,12 @@ export const ShopMessages = {
   shopSaved: 'お店の情報を変えました',
   oneCampaign: 'キャンペーンは同時に1つまでです。今のキャンペーンを終えてから作ってください',
   noShop: 'お店が見つかりません',
+  // （v28、K78）申請コード（6.6 S-19）
+  inviteLabel: '申請コード（8文字）',
+  inviteCheck: '確かめる',
+  inviteHelp: '申請コードは、金沢市の観光の窓口にお問い合わせください',
+  inviteInvalid: '申請コードが正しくありません。窓口にお問い合わせください',
+  tooManyAttempts: '入力の回数が多すぎます。しばらくしてからお試しください',
 } as const;
 
 // （v11 第3段階）S-17 の位置の確認と S-23 の特典（6.4 S-17、6.6 S-23、BR-28）
@@ -120,6 +127,21 @@ export const AdminMessages = {
   reviewed: (status: 'approved' | 'rejected') =>
     status === 'approved' ? 'この申請は承認済みです' : 'この申請は却下済みです',
   status: { active: '営業中', suspended: '停止中' },
+  // （v28、K78）申請コード（6.6 S-21）
+  noInvites: '発行した申請コードはありません',
+  inviteIssueConfirm: (spotName: string) =>
+    `「${spotName}」の申請コードを発行します。お店だと確かめてから発行してください。このスポットの前のコード（未使用）は使えなくなります。`,
+  inviteShowOnce: 'このコードは今だけ表示します。お店に渡してください',
+  inviteCopied: 'コードをコピーしました',
+  inviteRevokeConfirm: 'この申請コードを取り消します。取り消したコードでは申請できません。',
+  inviteRevoked: '申請コードを取り消しました',
+  inviteSpotTaken: 'このスポットには、すでにお店があります',
+  inviteStatus: {
+    unused: '未使用',
+    used: '使用済み',
+    expired: '期限切れ',
+    revoked: '取り消し',
+  },
 } as const;
 
 // （v11）S-16 場所を探す（6.4）

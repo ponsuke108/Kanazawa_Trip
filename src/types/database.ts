@@ -445,6 +445,7 @@ export type Database = {
           created_at: string;
           id: string;
           introduction: string;
+          invite_id: string | null;
           reject_reason: string | null;
           reviewed_at: string | null;
           reviewed_by: string | null;
@@ -462,6 +463,7 @@ export type Database = {
           created_at?: string;
           id?: string;
           introduction?: string;
+          invite_id?: string | null;
           reject_reason?: string | null;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
@@ -478,6 +480,7 @@ export type Database = {
           created_at?: string;
           id?: string;
           introduction?: string;
+          invite_id?: string | null;
           reject_reason?: string | null;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
@@ -497,6 +500,66 @@ export type Database = {
           {
             foreignKeyName: 'shop_applications_user_id_fkey';
             columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      // （v28、K78）申請コード（9.2）
+      shop_invites: {
+        Row: {
+          code_hash: string;
+          created_at: string;
+          created_by: string;
+          expires_at: string;
+          id: string;
+          revoked_at: string | null;
+          spot_id: number;
+          used_at: string | null;
+          used_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          code_hash: string;
+          created_at?: string;
+          created_by: string;
+          expires_at: string;
+          id?: string;
+          revoked_at?: string | null;
+          spot_id: number;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Update: {
+          code_hash?: string;
+          created_at?: string;
+          created_by?: string;
+          expires_at?: string;
+          id?: string;
+          revoked_at?: string | null;
+          spot_id?: number;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'shop_invites_spot_id_fkey';
+            columns: ['spot_id'];
+            isOneToOne: false;
+            referencedRelation: 'spots';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'shop_invites_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'shop_invites_used_by_fkey';
+            columns: ['used_by'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -811,6 +874,11 @@ export type Database = {
         Args: { p_id: string; p_reason: string | null; p_target: string; p_value: string };
         Returns: undefined;
       };
+      // （v28、K78）申請コード。違うときは0行
+      check_shop_invite: {
+        Args: { p_code: string };
+        Returns: { spot_id: number; spot_name: string }[];
+      };
       check_campaign_eligibility: {
         Args: { p_accuracy: number; p_lat: number; p_lng: number; p_spot_id: number };
         Returns: { campaign_id: string | null; distance_m: number | null; eligible: boolean }[];
@@ -821,6 +889,10 @@ export type Database = {
       };
       get_shared_plan: { Args: { p_token: string }; Returns: Json };
       is_admin: { Args: never; Returns: boolean };
+      issue_shop_invite: {
+        Args: { p_spot_id: number };
+        Returns: { code: string; expires_at: string }[];
+      };
       jst_today: { Args: never; Returns: string };
       register_spot: {
         Args: { p_candidate: Json };
@@ -878,7 +950,8 @@ export type Database = {
           user_id: string;
         }[];
       };
-      submit_application: { Args: { p_input: Json }; Returns: string };
+      // （v28）申請コードが違うときは null
+      submit_application: { Args: { p_input: Json }; Returns: string | null };
       use_reward: { Args: { p_reward_id: string }; Returns: undefined };
     };
     Enums: {

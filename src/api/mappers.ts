@@ -404,9 +404,10 @@ export function toApplication(r: ApplicationRow): ShopApplication {
 }
 
 // submit_application に渡す JSON（10.9）
+// （v28、K78）スポットは送らない（申請コードから決まる）。申請し直しは invite_code が null
 export function toApplicationJson(input: ApplicationInput) {
   return {
-    spot_id: input.spotId,
+    invite_code: input.inviteCode,
     shop_name: input.shopName.trim(),
     introduction: input.introduction.trim(),
     contact_name: input.contactName.trim(),

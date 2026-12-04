@@ -75,6 +75,16 @@ select 'shops：一般は直接作れない', r <> 'ok', r
 from public.zz_check_try($q$insert into public.shops (spot_id, owner_id, name) values (8, '00000000-0000-0000-0000-0000000000c2', '乗っ取り')$q$) r;
 
 -- ============================================================
+-- （v28、K78）管理者が申請コードを発行しておく（BR-26）。くわしい確認は check_v28_shop_invites.sql
+-- ============================================================
+
+reset role;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
+set local role authenticated;
+insert into public.zz_check_ids select 'code8', code from public.issue_shop_invite(8);
+insert into public.zz_check_ids select 'code1', code from public.issue_shop_invite(1);
+
+-- ============================================================
 -- お店役が申請する（BR-26）
 -- ============================================================
 
@@ -84,7 +94,7 @@ set local role authenticated;
 
 insert into public.zz_check_ids
 select 'app', public.submit_application(jsonb_build_object(
-  'spot_id', 8,
+  'invite_code', (select id from public.zz_check_ids where name = 'code8'),
   'shop_name', '確認の喫茶店',
   'introduction', '確認のための紹介文',
   'contact_name', '確認 担当',
@@ -124,7 +134,8 @@ from public.shop_applications;
 -- 一般の利用者の、却下される申請（スポット 1）
 insert into public.zz_check_ids
 select 'app_rejected', public.submit_application(
-  '{"spot_id": 1, "shop_name": "却下される店", "contact_name": "次郎", "contact_email": "jiro@example.com", "contact_phone": "090-0000-0000"}'
+  '{"shop_name": "却下される店", "contact_name": "次郎", "contact_email": "jiro@example.com", "contact_phone": "090-0000-0000"}'::jsonb
+  || jsonb_build_object('invite_code', (select id from public.zz_check_ids where name = 'code1'))
 )::text;
 
 insert into public.zz_check_results (name, ok, detail)
@@ -377,7 +388,8 @@ from public.spots where id = 8;
 
 insert into public.zz_check_results (name, ok, detail)
 select 'admin_actions：どの操作も記録される（承認・却下・停止・非表示・お店・スポット）', count(*) = 6, string_agg(action, ',' order by id)
-from public.admin_actions where admin_id = '00000000-0000-0000-0000-0000000000b2';
+from public.admin_actions where admin_id = '00000000-0000-0000-0000-0000000000b2'
+  and action not in ('issue_invite', 'revoke_invite'); -- （v28）申請コードの発行は check_v28_shop_invites.sql で確かめる
 
 -- ============================================================
 -- 未ログイン（anon）

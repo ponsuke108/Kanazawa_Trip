@@ -36,6 +36,23 @@
   background: var(--color-surface);
 }
 
+/* （v28）申請コードの入力欄と「確かめる」を横に並べる。ボタンは入力欄の高さにそろえる */
+.inviteRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.inviteField {
+  flex: 1;
+  min-width: 0;
+}
+
+.inviteRow > button {
+  flex-shrink: 0;
+  margin-top: calc(var(--font-size-sm) * 1.5 + var(--space-1));
+}
+
 .spotName {
   font-weight: 700;
   overflow-wrap: anywhere;

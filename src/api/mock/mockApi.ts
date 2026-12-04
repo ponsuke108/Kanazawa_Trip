@@ -40,6 +40,8 @@ import type {
   SearchResult,
   ShopApplication,
   ShopDetail,
+  ShopInvite,
+  ShopInviteStatus,
   Spot,
   SpotDetail,
   SpotPost,
@@ -97,7 +99,23 @@ type StoredShop = {
   status: 'active' | 'suspended';
 };
 type StoredCampaign = Omit<Campaign, 'shopName' | 'imageUrl'> & { imagePath: string | null };
-type StoredApplication = Omit<ShopApplication, 'spot'> & { userId: string; spotId: number };
+type StoredApplication = Omit<ShopApplication, 'spot'> & {
+  userId: string;
+  spotId: number;
+  inviteId?: string | null; // （v28）v28 より前の申請は null
+};
+// （v28、K78）申請コード。モックでは確かめやすいように、コードを整えた形でそのまま持つ
+type StoredInvite = {
+  id: string;
+  code: string;
+  spotId: number;
+  createdBy: string;
+  createdAt: string;
+  expiresAt: string;
+  usedBy: string | null;
+  usedAt: string | null;
+  revokedAt: string | null;
+};
 type StoredReward = {
   id: string;
   campaignId: string;
@@ -128,6 +146,28 @@ function seedCampaigns(): StoredCampaign[] {
 
 function seedApplications(): StoredApplication[] {
   return mockApplications.map((a) => ({ ...a }));
+}
+
+// （v28）モックで申請を試すための、未使用の申請コード（9.7）
+export const MOCK_INVITE_CODE = 'KANAZAWA';
+const DAY_MS = 24 * 60 * 60 * 1000;
+const INVITE_DAYS = 30; // 申請コードの有効期限
+
+function seedInvites(): StoredInvite[] {
+  const now = Date.now();
+  return [
+    {
+      id: 'mock-invite-1',
+      code: MOCK_INVITE_CODE,
+      spotId: 13,
+      createdBy: 'mock-user-hanako',
+      createdAt: new Date(now).toISOString(),
+      expiresAt: new Date(now + INVITE_DAYS * DAY_MS).toISOString(),
+      usedBy: null,
+      usedAt: null,
+      revokedAt: null,
+    },
+  ];
 }
 
 function seedSpots(): Spot[] {
@@ -193,6 +233,9 @@ const state = {
   rewards: [] as StoredReward[],
   adminActions: [] as StoredAdminAction[],
   roles: new Map<string, UserRole>(), // 承認で変わった利用者の種類
+  // （v28、K78）
+  invites: seedInvites(),
+  inviteFailures: [] as { userId: string; at: number }[],
 };
 
 // テスト用：状態を初期値に戻す
@@ -214,6 +257,8 @@ export function resetMockState(): void {
   state.rewards = [];
   state.adminActions = [];
   state.roles.clear();
+  state.invites = seedInvites();
+  state.inviteFailures = [];
   writeSession(null);
 }
 
@@ -335,8 +380,9 @@ function requireAdmin(): AuthUser {
 }
 
 function toApplication(a: StoredApplication): ShopApplication {
-  const { userId, spotId, ...rest } = a;
+  const { userId, spotId, inviteId, ...rest } = a;
   void userId;
+  void inviteId;
   return { ...rest, spot: { id: spotId, name: spotById(spotId).name } };
 }
 
@@ -358,6 +404,53 @@ function toShopDetail(shop: StoredShop, viewerId: string): ShopDetail {
     rewardCount: rewards.length,
     usedRewardCount: rewards.filter((r) => r.usedAt !== null).length,
   };
+}
+
+// ---- （v28、K78）申請コード（BR-26）。データベースの関数と同じ決まり ----
+
+const INVITE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 0 O 1 I L を除く
+const INVITE_MAX_FAILURES = 10; // 1時間に10回まで
+
+// 大文字にし、空白とハイフンを除く
+function normalizeInvite(code: string | null): string {
+  return (code ?? '').toUpperCase().replace(/[\s-]/g, '');
+}
+
+function newInviteCode(): string {
+  const bytes = new Uint8Array(8);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => INVITE_ALPHABET[b % INVITE_ALPHABET.length]).join('');
+}
+
+function isInviteOpen(i: StoredInvite): boolean {
+  return i.usedBy === null && i.revokedAt === null && Date.parse(i.expiresAt) > Date.now();
+}
+
+// 続けて間違えたら止める
+function guardInvite(userId: string): void {
+  const hourAgo = Date.now() - 60 * 60 * 1000;
+  state.inviteFailures = state.inviteFailures.filter((f) => f.at > Date.now() - DAY_MS);
+  const n = state.inviteFailures.filter((f) => f.userId === userId && f.at > hourAgo).length;
+  if (n >= INVITE_MAX_FAILURES) throw new ApiError('TOO_MANY_ATTEMPTS');
+}
+
+// 使えるコードを探す。なければ間違いとして記録して INVITE_INVALID
+function findInvite(userId: string, code: string | null): StoredInvite {
+  guardInvite(userId);
+  const normalized = normalizeInvite(code);
+  const found = state.invites.find((i) => i.code === normalized && isInviteOpen(i));
+  if (!found) {
+    state.inviteFailures.push({ userId, at: Date.now() });
+    throw new ApiError('INVITE_INVALID');
+  }
+  return found;
+}
+
+function inviteStatusOf(i: StoredInvite): ShopInviteStatus {
+  if (i.revokedAt) return 'revoked';
+  if (i.usedBy) return 'used';
+  if (Date.parse(i.expiresAt) <= Date.now()) return 'expired';
+  return 'unused';
 }
 
 function recordAdmin(adminId: string, action: string, targetId: string, reason?: string | null) {
@@ -1261,17 +1354,28 @@ export const mockApi = {
     if (state.applications.some((a) => a.userId === user.id && a.status === 'pending')) {
       throw new ApiError('LIMIT_REACHED');
     }
-    const spot = state.spots.find((x) => x.id === input.spotId && x.isActive);
+    // （v28、K78）前に使ったコードがあれば申請し直し。なければ申請コードからスポットを決める
+    const invite =
+      state.invites
+        .filter((i) => i.usedBy === user.id)
+        .sort((a, b) => byTimeDesc(a.usedAt ?? '', b.usedAt ?? ''))[0] ??
+      findInvite(user.id, input.inviteCode);
+    const spot = state.spots.find((x) => x.id === invite.spotId && x.isActive);
     if (!spot) throw new ApiError('NOT_FOUND');
     if (state.shops.some((sh) => sh.spotId === spot.id)) throw new ApiError('LIMIT_REACHED');
     if (input.campaignDraft && !validCampaign(input.campaignDraft)) {
       throw new ApiError('UNKNOWN', 'CAMPAIGN_INVALID');
     }
     const id = newId('mock-application');
+    if (invite.usedBy === null) {
+      invite.usedBy = user.id;
+      invite.usedAt = new Date().toISOString();
+    }
     state.applications.push({
       id,
       userId: user.id,
       spotId: spot.id,
+      inviteId: invite.id,
       shopName: input.shopName.trim(),
       introduction: input.introduction.trim(),
       contactName: input.contactName.trim(),
@@ -1284,6 +1388,15 @@ export const mockApi = {
       reviewedAt: null,
     });
     return { id };
+  },
+
+  // （v28、K78）申請コードを確かめる。使ったことにはしない
+  async checkShopInvite(code: string): Promise<{ spotId: number; spotName: string }> {
+    await delay();
+    const user = requireUser();
+    if (roleOf(user.id) !== 'user') throw new ApiError('FORBIDDEN');
+    const invite = findInvite(user.id, code);
+    return { spotId: invite.spotId, spotName: spotById(invite.spotId).name };
   },
 
   async getMyShop(): Promise<ShopDetail | null> {
@@ -1444,6 +1557,68 @@ export const mockApi = {
     if (!spot) throw new ApiError('NOT_FOUND');
     spot.isActive = false;
     recordAdmin(admin.id, 'deactivate_spot', String(spotId), reason);
+  },
+
+  // ---- （v28、K78）申請コード（S-21） ----
+
+  async getShopInvites(): Promise<ShopInvite[]> {
+    await delay();
+    requireAdmin();
+    // 同じ時刻なら、あとで発行したものが先
+    return [...state.invites]
+      .reverse()
+      .sort((a, b) => byTimeDesc(a.createdAt, b.createdAt))
+      .map((i) => ({
+        id: i.id,
+        spot: { id: i.spotId, name: spotById(i.spotId).name },
+        createdAt: i.createdAt,
+        expiresAt: i.expiresAt,
+        status: inviteStatusOf(i),
+        usedByName: i.usedBy
+          ? (mockUsers.find((u) => u.id === i.usedBy)?.displayName ?? null)
+          : null,
+      }));
+  },
+
+  // 発行すると、そのスポットの前のコード（未使用）は取り消す
+  async issueShopInvite(spotId: number): Promise<{ code: string; expiresAt: string }> {
+    await delay();
+    const admin = requireAdmin();
+    const spot = state.spots.find((x) => x.id === spotId && x.isActive);
+    if (!spot) throw new ApiError('NOT_FOUND');
+    if (state.shops.some((sh) => sh.spotId === spotId)) throw new ApiError('LIMIT_REACHED');
+    const now = new Date();
+    for (const i of state.invites) {
+      if (i.spotId === spotId && i.usedBy === null && i.revokedAt === null) {
+        i.revokedAt = now.toISOString();
+      }
+    }
+    let code = newInviteCode();
+    while (state.invites.some((i) => i.code === code)) code = newInviteCode();
+    const invite: StoredInvite = {
+      id: newId('mock-invite'),
+      code,
+      spotId,
+      createdBy: admin.id,
+      createdAt: now.toISOString(),
+      expiresAt: new Date(now.getTime() + INVITE_DAYS * DAY_MS).toISOString(),
+      usedBy: null,
+      usedAt: null,
+      revokedAt: null,
+    };
+    state.invites.push(invite);
+    recordAdmin(admin.id, 'issue_invite', invite.id);
+    return { code, expiresAt: invite.expiresAt };
+  },
+
+  // 未使用のコードだけ取り消せる
+  async revokeShopInvite(id: string): Promise<void> {
+    await delay();
+    const admin = requireAdmin();
+    const i = state.invites.find((x) => x.id === id && x.usedBy === null && x.revokedAt === null);
+    if (!i) throw new ApiError('NOT_FOUND');
+    i.revokedAt = new Date().toISOString();
+    recordAdmin(admin.id, 'revoke_invite', id);
   },
 
   // テスト用：管理者の操作の記録

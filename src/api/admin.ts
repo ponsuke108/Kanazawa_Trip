@@ -2,6 +2,7 @@
 // 画面でも出し分けるが、守るのはデータベースの RLS と RPC（管理者でなければ FORBIDDEN）。
 // どの操作も RPC が admin_actions に記録する
 import { USE_MOCK } from '@/api/config';
+import { ApiError } from '@/api/errors';
 import {
   sortApplications,
   toApplication,
@@ -12,9 +13,15 @@ import {
 import { mockApi } from '@/api/mock/mockApi';
 import { APPLICATION_COLUMNS, SHOP_COLUMNS, toShopDetail } from '@/api/shops';
 import { POST_COLUMNS } from '@/api/spotPosts';
-import { call, isUuid, maybeOne, rows, spotImageUrlOf } from '@/api/supabaseCall';
+import { call, isUuid, maybeOne, one, rows, spotImageUrlOf } from '@/api/supabaseCall';
 import { getSupabase } from '@/lib/supabase';
-import type { ShopApplication, ShopDetail, SpotPost } from '@/types/models';
+import type {
+  ShopApplication,
+  ShopDetail,
+  ShopInvite,
+  ShopInviteStatus,
+  SpotPost,
+} from '@/types/models';
 
 const PAGE_SIZE = 20;
 
@@ -64,6 +71,65 @@ export async function getShops(): Promise<ShopDetail[]> {
   return (data as unknown as Parameters<typeof toShopDetail>[0][]).map((r) =>
     toShopDetail(r, { rewardCount: 0, usedRewardCount: 0 }),
   );
+}
+
+// ---- （v28、K78）申請コード（BR-26） ----
+
+type ShopInviteRow = {
+  id: string;
+  created_at: string;
+  expires_at: string;
+  used_at: string | null;
+  revoked_at: string | null;
+  spot: { id: number; name: string } | null;
+  used: { display_name: string } | null;
+};
+
+function inviteStatusOf(r: ShopInviteRow, now: number): ShopInviteStatus {
+  if (r.revoked_at) return 'revoked';
+  if (r.used_at) return 'used';
+  if (Date.parse(r.expires_at) <= now) return 'expired';
+  return 'unused';
+}
+
+// 発行した申請コードの一覧を新しい順に。コードそのものはデータベースにも残らない（ハッシュだけ）
+export async function getShopInvites(): Promise<ShopInvite[]> {
+  if (USE_MOCK) return mockApi.getShopInvites();
+  const data = await rows(
+    getSupabase()
+      .from('shop_invites')
+      .select(
+        'id, created_at, expires_at, used_at, revoked_at, spot:spots(id, name), used:profiles!shop_invites_used_by_fkey(display_name)',
+      )
+      .order('created_at', { ascending: false }),
+  );
+  const now = Date.now();
+  return (data as unknown as ShopInviteRow[]).map((r) => ({
+    id: r.id,
+    spot: { id: r.spot?.id ?? 0, name: r.spot?.name ?? '' },
+    createdAt: r.created_at,
+    expiresAt: r.expires_at,
+    status: inviteStatusOf(r, now),
+    usedByName: r.used?.display_name ?? null,
+  }));
+}
+
+// RPC issue_shop_invite：コードを発行する。コードが見えるのはこのときだけ。
+// そのスポットの前の未使用のコードは取り消される。お店があるスポットは LIMIT_REACHED
+export async function issueShopInvite(
+  spotId: number,
+): Promise<{ code: string; expiresAt: string }> {
+  if (USE_MOCK) return mockApi.issueShopInvite(spotId);
+  const data = await one(getSupabase().rpc('issue_shop_invite', { p_spot_id: spotId }));
+  const first = data[0];
+  if (!first) throw new ApiError('UNKNOWN', '結果が空です');
+  return { code: first.code, expiresAt: first.expires_at };
+}
+
+// 未使用のコードを取り消す
+export async function revokeShopInvite(id: string): Promise<void> {
+  if (USE_MOCK) return mockApi.revokeShopInvite(id);
+  await setStatus('invite', id, 'revoked');
 }
 
 async function setStatus(target: string, id: string, value: string, reason?: string) {

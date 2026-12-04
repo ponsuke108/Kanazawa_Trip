@@ -10,7 +10,7 @@ import {
   type CampaignRow,
 } from '@/api/mappers';
 import { mockApi } from '@/api/mock/mockApi';
-import { campaignImageUrlOf, currentUserId, maybeOne, one, rows } from '@/api/supabaseCall';
+import { campaignImageUrlOf, currentUserId, maybeOne, rows } from '@/api/supabaseCall';
 import { getSupabase } from '@/lib/supabase';
 import type { Json } from '@/types/database';
 import type { ApplicationInput, ShopApplication, ShopDetail } from '@/types/models';
@@ -68,14 +68,25 @@ export async function getMyApplication(): Promise<ShopApplication | null> {
   return first ? toApplication(first as unknown as ApplicationRow) : null;
 }
 
-// RPC submit_application（BR-26）
+// （v28、K78）RPC check_shop_invite：申請コードを確かめ、スポットを返す（BR-26）。使ったことにはしない。
+// 違うときは0行が返る（間違えた回数を残すため、データベースはエラーにしない）
+export async function checkShopInvite(code: string): Promise<{ spotId: number; spotName: string }> {
+  if (USE_MOCK) return mockApi.checkShopInvite(code);
+  const data = await rows(getSupabase().rpc('check_shop_invite', { p_code: code }));
+  const first = data[0];
+  if (!first) throw new ApiError('INVITE_INVALID');
+  return { spotId: first.spot_id, spotName: first.spot_name };
+}
+
+// RPC submit_application（BR-26）。（v28）申請コードが違うときは null が返る
 export async function submitApplication(input: ApplicationInput): Promise<{ id: string }> {
   if (USE_MOCK) return mockApi.submitApplication(input);
-  const id = await one(
+  const id = await maybeOne(
     getSupabase().rpc('submit_application', {
       p_input: toApplicationJson(input) as unknown as Json,
     }),
   );
+  if (!id) throw new ApiError('INVITE_INVALID');
   return { id };
 }
 
