@@ -2,7 +2,7 @@
 
 チーム CCCA305A-1 / プロジェクトテーマ：金沢らしさを観光客に広めるには
 
-最終更新：2026-12-04（v27。検討事項はすべて決定。実装状況は 13.3。それまでの案は Notion に v07〜v10 として保存。変更の記録は「18. 変更履歴」）
+最終更新：2026-12-04（v28。検討事項はすべて決定。実装状況は 13.3。それまでの案は Notion に v07〜v10 として保存。変更の記録は「18. 変更履歴」）
 
 ## 0. この文書の使い方
 
@@ -124,7 +124,7 @@ flowchart LR
 | いいね、ランキング（総合、定番以外） | 金沢市外のスポット |
 | 金沢市内のスポット（金沢駅などの交通の起点を含む） | メール送信（確認メール、パスワード再設定、申請結果の通知） |
 | マイページ（自分のプラン、いいねしたプラン、自分の投稿） | サイト内での経路計算（移動時間、乗り換え）。経路は Googleマップに任せる |
-| メールアドレスとパスワードでのログイン | 公共交通での全体のナビ（将来、金沢で導入するときに公共交通のデータをもらえたら足せる作りにしておく。BR-23） |
+| メールアドレスとパスワードでのログイン。（v28、K79）ログインしなくても見る・探す機能は使える（ゲスト） | 公共交通での全体のナビ（将来、金沢で導入するときに公共交通のデータをもらえたら足せる作りにしておく。BR-23） |
 | （v11）地図でスポットを見る、スポット名で場所を探す | リストの共有、共同編集 |
 | （v11）利用者によるスポットの登録（金沢市内、OpenStreetMap にある場所だけ） | スポットの投稿へのいいね・コメント |
 | （v11）行きたい場所のリスト、プランの共有 | 通報の機能（管理者が直接非表示にする。6.6） |
@@ -185,29 +185,30 @@ flowchart LR
 
 ## 3. 利用者と権限
 
-サイトはログイン必須。ログインしていない状態では、ログイン・登録画面（S-12）以外は表示しない（K24、BR-14）。
+（v28、K79）ログインしなくても、見る・探す機能は使える（ゲスト）。データを作る・変える操作はログインが必要で、ゲストが押すと「ログインが必要です」の確認を出してから S-12 へ移す（BR-14）。v25 までの「サイトはログイン必須」（K24）は取り消した。
 
-| 操作 | 未ログイン | ログインユーザー | 作成者本人 |
+| 操作 | ゲスト（未ログイン） | ログインユーザー | 作成者本人 |
 | --- | --- | --- | --- |
 | ログイン・新規登録（S-12） | できる | — | — |
-| S-12 以外の画面 | できない（S-12 へ移る） | できる | できる |
-| 公開プランの検索・閲覧・ランキング・経路を見る・コピーして編集 | — | できる | できる |
-| 新規作成・下書き保存・公開 | — | できる | — |
-| 下書きの閲覧 | — | できない | できる |
-| 編集・非公開に戻す・削除 | — | できない | できる |
-| いいね | — | できる | できない（自分のプランには不可） |
+| ホーム、公開プランの検索・閲覧・ランキング、経路を見る、全体のナビ | できる | できる | できる |
+| コピーして編集 | できない（ログインを案内） | できる | できる |
+| 新規作成・下書き保存・公開 | できない（ログインを案内） | できる | — |
+| 下書きの閲覧 | できない | できない | できる |
+| 編集・非公開に戻す・削除 | できない | できない | できる |
+| いいね | できない（ログインを案内。数は見られる） | できる | できない（自分のプランには不可） |
+| マイページ（S-11） | できない（S-12 へ移る） | できる | — |
 
 v11 で増えるもの（「作成者本人」は、そのリストや投稿を作った人）
 
 | 操作 | 一般 | お店（official） | 管理者 |
 | --- | --- | --- | --- |
-| 地図・スポット詳細・スポットの投稿を見る | できる | できる | できる |
-| 場所の検索、スポットの登録（BR-20） | できる | できる | できる |
+| 地図・スポット詳細・スポットの投稿を見る | できる（v28：ゲストもできる） | できる | できる |
+| 場所の検索、スポットの登録（BR-20） | できる（v28：ゲストは、このサイトのスポットの絞り込みだけ。BR-19） | できる | できる |
 | リストを作る・見る・変える | 自分のリストだけ | 自分のリストだけ | 自分のリストだけ |
 | スポットの投稿（BR-21） | できる。編集・削除は自分の投稿だけ | できる（自分のお店のスポットには投稿できない） | できる |
-| お店の申請（S-19） | できる | — | — |
+| お店の申請（S-19） | 申請コードを持つ人だけできる（v28、K78。BR-26） | — | — |
 | 自分のお店の情報・キャンペーンを変える（S-20） | — | できる。管理者の承認はいらない | — |
-| 申請の審査、お店・キャンペーンの停止、投稿の非表示（S-21） | — | — | できる |
+| 申請コードの発行、申請の審査、お店・キャンペーンの停止、投稿の非表示（S-21） | — | — | できる |
 
 - お店と管理者も、一般の利用者と同じ画面（プランの作成、いいねなど）をすべて使える
 - 管理者は、他人のリストと下書きのプランを見られない（見る必要がないため）
@@ -391,7 +392,8 @@ v11 でも変えない（K28 で決定。移動手段ブロックは残し、既
 - 登録するとすぐにログイン状態になる
 - ログイン状態はブラウザに保持され、閉じても続く
 - パスワードを忘れた場合は、チームに連絡してもらい、実装担当がSupabaseの管理画面で再設定する
-- サイトはログイン必須。ログインしていない状態で S-12 以外の画面を開くと、開こうとしたURLを `redirect` に付けて S-12 に移る
+- （v28、K79）ログインしなくても、見る・探す画面（3章の「ゲスト」の欄）は使える。ゲストがログインの要る画面（S-06〜S-09、S-11、S-14、S-15、S-17、S-19〜S-23）を開くと、開こうとしたURLを `redirect` に付けて S-12 に移る
+- （v28、K79）ゲストがログインの要るボタン（いいね、コピーして編集、スポットをリストに保存、リストに追加、ここに投稿、プランを作る）を押すと、確認ダイアログ「この操作にはログインが必要です」（6.5）を出す。「ログイン・登録」で、今の画面を `redirect` に付けて S-12 に移る。「やめる」で閉じる。ログインして戻ったあと、押した操作は自動では行わない（もう一度押してもらう）。ボタンはゲストにもログインしている人と同じように出す（押せない見た目にしない）
 - ログイン後は、開こうとしていた画面に移る（`redirect` がなければホーム）。戻り先は `/` で始まるサイト内のURLだけを受け付ける（`//` で始まるものは不可）
 - ログアウトすると S-12 に移る
 - ログインの有効期限が切れた状態で操作した場合（API が UNAUTHORIZED を返した場合）も、S-12 に移る
@@ -473,6 +475,7 @@ OpenStreetMap Nominatim の公開サーバーを使う。利用条件（https://
 - バス停、信号、レンタサイクルの貸し出し場所など、観光の場所でない結果は出さない（9.8 の除く種類）。名前が同じでもこれらが混ざるため（2026-10-30 の試しの検索で確認）
 - 結果は最大10件。名前、住所（短くしたもの）、場所の種類（「観光名所」「博物館」「寺社」など）を出す
 - 先にこのサイトのスポットを探し、同じ名前があれば上に出す。「見つからないときは」として Nominatim の検索ボタンを出す
+- （v28、K79）Nominatim の検索は、ログインしている人だけが使える。外部の検索の使用量を増やさないため。ゲストには検索ボタンの代わりに「ログインすると、ここにない場所も探せます」と「ログイン・登録」を出す
 
 ### BR-20 スポットの登録（v11）
 
@@ -555,13 +558,25 @@ K29 で決定。当日の全体のルートを Googleマップで見るための
 
 K43、K44 で決定。デモでは金沢工業大学がお店の役として申請する（K39）。金沢工業大学は金沢市の外にあるため、デモ用のスポットとして開発側が登録する（K53 で決定。BR-17）
 
-- お店の人は、まず一般の利用者として登録し、ログインしてから申請フォーム（S-19）を出す。1人が出せる審査中の申請は1つ
+- （v28、K78）申請には、管理者が発行する申請コードが要る。お店でない人が申請できないようにするため。流れは次のとおり
+  1. お店は、金沢市の観光の窓口（管理者）に連絡する（サイトの外。授業では管理者役のメンバーが窓口になる）
+  2. 管理者は、お店の公開されている電話番号などの確かな経路でお店だと確かめてから、S-21 でそのお店のスポットの申請コードを発行し、紙や電話でお店に渡す（サイトからメールは送らない）
+  3. お店の人は、一般の利用者として登録・ログインし、S-19 で申請コードを入れてから申請する
+- 申請コードの決まり（K78）
+  - 1つのスポットに結び付く。発行から30日で期限が切れる。1回だけ使える（申請に使うと、その利用者に結び付く）
+  - 8文字の英数字。見間違えやすい文字（0 と O、1 と I と L）を使わない32種類の文字から、推測できない方法で作る。入力では大文字・小文字と空白・ハイフンを区別しない
+  - 発行したときに1度だけ画面に出す。データベースにはハッシュにして保存し、元のコードは残さない
+  - 管理者は、使われていないコードを取り消せる
+  - 同じスポットに、使われていない有効なコードは1つだけ。発行し直すと前のコードは取り消す
+  - コードを続けて間違えたときは入力を止める：1人が1時間に10回間違えると、1時間たつまで確かめられない
+- 1人が出せる審査中の申請は1つ
 - 申請に書くこと：お店のスポット（場所の検索で選ぶ。BR-20 で登録）、お店の名前、担当者の名前、連絡先（メールアドレスと電話番号）、お店の紹介（300文字まで）、最初のキャンペーン（任意。BR-27 の項目）
 - 担当者の名前と連絡先は、申請した本人と管理者だけが見られる。画面にもほかの利用者にも出さない
 - 1つのスポットに、お店は1つだけ。すでにお店があるスポットは申請できない
 - 管理者は、内容を確かめて（必要なら電話などで本人に確かめて）承認または却下する。却下するときは理由を書く（200文字まで）。結果は申請した人のマイページに出る（メールは送らない）
 - 承認すると、申請した利用者の種類がお店になり、お店（`shops`）ができ、最初のキャンペーンがあればそのまま公開される
-- 却下された人は、直して申請し直せる
+- 却下された人は、直して申請し直せる。（v28）申請し直すときはコードを入れ直さない（最初に使ったコードがその人に結び付いたまま。期限は最初に使うときだけ確かめる）
+- （v28、K78）コードで申請したあとも、管理者の承認はいまのまま行う
 
 ### BR-27 キャンペーン（v11）
 
@@ -610,7 +625,7 @@ K52 で決定。リストは共有しないが、プランは共有できるよ�
 - 自分のプラン（公開中・下書きのどちらも）について、S-04 の「共有」（Share2）で共有リンクを作れる
 - 共有リンクは `https://kanazawa-trip.vercel.app/shared/{合言葉}`。合言葉は推測できない32文字
 - 共有リンクを開いた人は、ログインしなくてもプランを見られる（S-24、見るだけ）。タイトル、ブロック、経路順の地図、区間の「経路を見る」、全体のナビを見られる。作成者の表示名は出す。いいね・コピー・編集はできない（ログインを案内する）
-- サイトはログイン必須（K24）だが、この画面だけは例外にする。共有リンクで見られるのは、そのプランだけ
+- 共有リンクでは、下書きのプランも見られる（ゲストが見られる公開中のプランと違うところ）。共有リンクで見られるのは、そのプランだけ（v28：K24 を取り消したので、「ログイン必須の例外」という書き方をやめた）
 - 作成者は「共有を止める」でいつでも止められる。止めると以前のリンクは見られなくなる。もう一度作ると別のリンクになる
 - 共有のしかたは、端末の共有シート（LINE など）。使えないブラウザではリンクをコピーする
 - 共有ページは検索エンジンに載せない（`noindex`）
@@ -622,13 +637,14 @@ K52 で決定。リストは共有しないが、プランは共有できるよ�
 | 要素 | 仕様 |
 | --- | --- |
 | 画面幅 | （v11）レスポンシブにする（7.8）。スマホは幅いっぱいの1列、タブレットは最大幅720pxの1列、PC は上にサイトのヘッダーを固定し、内容は最大幅1200pxで、画面ごとに左右に並べる形。（v23、K74）全画面を同じ見た目にそろえた（7.11）。S-14 と S-06〜S-09 だけ幅420pxにする決まり（v18）はやめた |
-| サイトのヘッダー（v23） | `SiteHeader`。左にロゴ（落款と「旅ノート金沢」。押すとホームへ）。PC（1024px 以上）は全画面の上に固定し（高さ72px）、右に5つのメニュー（地図、探す、ランキング、作る、マイページ。下部タブと同じ項目）を横に並べる。スマホ・タブレットは S-01 だけに出し（高さ56px）、右にマイページのボタン。S-12 には出さない。ログインしていない人（S-24）にはメニューを出さない |
+| サイトのヘッダー（v23） | `SiteHeader`。左にロゴ（落款と「旅ノート金沢」。押すとホームへ）。PC（1024px 以上）は全画面の上に固定し（高さ72px）、右に5つのメニュー（地図、探す、ランキング、作る、マイページ。下部タブと同じ項目）を横に並べる。スマホ・タブレットは S-01 だけに出し（高さ56px）、右にマイページのボタン。S-12 には出さない。S-24 ではメニューを出さない。（v28、K79）ゲストには、マイページの代わりに「ログイン」（LogIn）→ `/login?redirect=今の画面` を出す（PC はメニューの右、スマホ・タブレットは S-01 の右上） |
 | フッター（v23） | `SiteFooter`。加賀臙脂の地、上に金箔の線。ロゴ、ひとこと、メニュー（ホームと5つ）。S-01 では出典の一覧もここに出す。PC は S-12、S-13、S-06〜S-09、下部に固定のボタンがある画面を除く全画面に出す。スマホ・タブレットは S-01 だけ（ほかの画面は下部タブがあり、長くなるため） |
 | ヘッダー | 高さ56px、上部に固定（PC はサイトのヘッダーのすぐ下）。左に戻るボタン（必要な画面のみ）、中央に画面名、右に画面ごとの操作 |
 | ホームへの戻り方 | 下部タブにホームはない。S-02、S-10、S-11、S-13、S-14 のヘッダー左にサイト名「旅ノート金沢」を表示し、押すとホームへ移る。（v23）PC はサイトのヘッダーのロゴで戻るので、このサイト名は出さない |
 | 下部タブ | 高さ64px、下部に固定。地図、探す、ランキング、作る、マイページの5つ（K31、K71 で決定）。ランキングのタブは `/ranking`（総合）を開く。ホームの「もっと見る」からは定番以外のランキングを開く。PC では下部タブの代わりに、上のサイトのヘッダーにメニューを出す（7.8、v23）。（v18）地は加賀臙脂、上に金箔の線（7.9） |
 | 下部タブを出す画面 | S-02、S-03、S-04、S-05、S-10、S-11、S-13、S-14、S-15、S-20、S-21、S-22 |
 | 下部タブを出さない画面 | S-01（ホームは独自の入口ボタンがあるため）、S-06〜S-09（作成画面は独自の下部ボタンがあるため）、S-12、S-17、S-18、S-19、S-23、S-24（入力や当日の操作に集中するため。S-24 はログインしていない人も見るため） |
+| （v28）下部タブとゲスト | ゲストにも同じ5つを出す。「作る」「マイページ」を押すと、ログインの要る画面なので S-12 に移る（BR-14） |
 | 下部タブの選択状態 | URLの先頭で判定。`/map` 地図、`/search` 探す、`/ranking` ランキング（K71）、`/create` と `/lists` 作る、`/mypage` マイページ（`/official`、`/admin` もマイページ）。S-04、S-05 ではどれも選択しない。「作る」は押すと作る画面（S-14）へ移る |
 | 通知（トースト） | 画面下部（下部タブがあればその上）に表示し、3秒で消える。成功、エラー、お知らせの3種類 |
 | 読み込み中 | 一覧はカードの形の灰色の枠（スケルトン）、ボタンは中に回転アイコン |
@@ -639,27 +655,27 @@ K52 で決定。リストは共有しないが、プランは共有できるよ�
 
 | 画面ID | 画面名 | URL | ログイン |
 | --- | --- | --- | --- |
-| S-01 | ホーム | `/` | 必要 |
-| S-02 | 検索条件 | `/search?tags=2,3`（tags は任意） | 必要 |
-| S-03 | 検索結果一覧 | `/search/results?tags=2,3` | 必要 |
-| S-04 | プラン詳細 | `/plans/:planId` | 必要（下書きは本人のみ） |
+| S-01 | ホーム | `/` | 不要（v28） |
+| S-02 | 検索条件 | `/search?tags=2,3`（tags は任意） | 不要（v28） |
+| S-03 | 検索結果一覧 | `/search/results?tags=2,3` | 不要（v28） |
+| S-04 | プラン詳細 | `/plans/:planId` | 公開中は不要（v28）。下書きは本人のみ |
 | S-06 | ブロック編集 | `/plans/new?step=blocks`、`/plans/:planId/edit?step=blocks` | 必要 |
 | S-07 | スポット選択 | S-06 の上に重ねて表示（URLなし） | 必要 |
 | S-08 | 投稿情報入力 | 同上の `step=info` | 必要 |
 | S-09 | 投稿確認 | 同上の `step=confirm` | 必要 |
-| S-10 | ランキング | `/ranking?type=overall`、`minor`、（v25）`spring`・`summer`・`autumn`・`winter`、`type=tag&tag=:tagId`（`type` がない・読めないときは総合） | 必要 |
+| S-10 | ランキング | `/ranking?type=overall`、`minor`、（v25）`spring`・`summer`・`autumn`・`winter`、`type=tag&tag=:tagId`（`type` がない・読めないときは総合） | 不要（v28） |
 | S-11 | マイページ | `/mypage?tab=mine` または `tab=liked` | 必要 |
 | S-12 | ログイン・登録 | `/login?mode=login&redirect=戻り先`（mode は login または signup） | 不要 |
-| S-05 | スポット詳細（v11） | `/spots/:spotId` | 必要 |
-| S-13 | 地図（v11） | `/map?spot=:spotId&minor=1`（どちらも任意。spot は選んでいるピン、minor=1 は定番以外だけ） | 必要 |
+| S-05 | スポット詳細（v11） | `/spots/:spotId` | 不要（v28） |
+| S-13 | 地図（v11） | `/map?spot=:spotId&minor=1`（どちらも任意。spot は選んでいるピン、minor=1 は定番以外だけ） | 不要（v28） |
 | S-14 | 作る（v11） | `/create` | 必要 |
 | S-15 | リスト詳細（v11） | `/lists/:listId` | 必要（本人のみ） |
-| S-16 | 場所を探す（v11） | S-07、S-13、S-15、S-17、S-19 の上に画面いっぱいに重ねて表示（URLなし） | 必要 |
+| S-16 | 場所を探す（v11） | S-07、S-13、S-15、S-17、S-21 の上に画面いっぱいに重ねて表示（URLなし）。（v28）S-19 からは開かない | 不要（v28。OpenStreetMap で探すのはログインが必要。BR-19） |
 | S-17 | スポットの投稿（v11） | `/posts/new?spot=:spotId`（spot は任意）、`/posts/:postId/edit` | 必要（編集は本人のみ） |
-| S-18 | 全体のナビ（v11） | `/plans/:planId/navi` | 必要（下書きは本人のみ） |
+| S-18 | 全体のナビ（v11） | `/plans/:planId/navi` | 公開中は不要（v28）。下書きは本人のみ |
 | S-19 | お店の申請（v11） | `/official/apply` | 必要（一般のみ） |
 | S-20 | お店の管理（v11） | `/official` | 必要（お店のみ） |
-| S-21 | 管理者の画面（v11） | `/admin?tab=applications`（tab は applications、shops、posts） | 必要（管理者のみ） |
+| S-21 | 管理者の画面（v11） | `/admin?tab=applications`（tab は applications、invites（v28）、shops、posts） | 必要（管理者のみ） |
 | S-22 | 申請の審査（v11） | `/admin/applications/:applicationId` | 必要（管理者のみ） |
 | S-23 | 特典の画面（v11） | `/rewards/:rewardId` | 必要（本人のみ） |
 | S-24 | 共有されたプラン（v11） | `/shared/:token` | 不要（BR-30） |
@@ -674,7 +690,7 @@ K52 で決定。リストは共有しないが、プランは共有できるよ�
 
 #### 全画面の遷移図
 
-全画面とその間の移動を1枚に描いたもの（v11）。下部タブ（地図、探す、ランキング、作る、マイページ）とヘッダーのサイト名による移動は、多くの画面から同じようにできるため線を省き、下の表にまとめた。点線は外部のGoogleマップへの移動。サイトはログイン必須で、ログインしていない状態でどの画面を開いても S-12 に移り、ログイン後に開こうとしていた画面へ移る（BR-14）。例外は S-24（共有されたプラン）だけ。S-16（場所を探す）は重ねて開く画面なので、開く元を下の表にまとめた。
+全画面とその間の移動を1枚に描いたもの（v11）。下部タブ（地図、探す、ランキング、作る、マイページ）とヘッダーのサイト名による移動は、多くの画面から同じようにできるため線を省き、下の表にまとめた。点線は外部のGoogleマップへの移動。（v28、K79）ログインしなくても見る・探す画面は使える。ゲストがログインの要る画面を開いたり、ログインの要るボタンを押したりすると S-12 に移り、ログイン後に元の画面へ戻る（BR-14）。この線は多くの画面から出るので図から省いた。S-16（場所を探す）は重ねて開く画面なので、開く元を下の表にまとめた。
 
 ```mermaid
 flowchart TB
@@ -723,6 +739,7 @@ flowchart TB
     S11["S-11 マイページ"]:::my
     S12["S-12 ログイン・登録<br>下部タブなし"]:::login
     S24["S-24 共有されたプラン<br>ログイン不要"]:::login
+    GUEST["ゲストが使える画面<br>S-01〜S-05、S-10、S-13、S-18"]:::login
     MAP(["Googleマップ"]):::ext
 
     S01 -->|地図で探す| S13
@@ -776,6 +793,8 @@ flowchart TB
     S18 -.->|全体・区間を開く| MAP
     S24 -.->|全体・区間を開く| MAP
     S12 -->|ログイン・登録| S01
+    S12 -->|ログインせずに見る| S01
+    GUEST -->|ログインの要る操作| S12
     S11 -->|ログアウト| S12
 
     classDef home fill:#333333,stroke:#333333,color:#FFFFFF
@@ -799,7 +818,8 @@ flowchart TB
 | ヘッダーのサイト名 | S-02、S-10、S-11、S-13、S-14 | S-01 |
 | ヘッダーの戻る | S-03、S-04、S-05、S-06〜S-09、S-15、S-17〜S-20、S-22、S-23 | 1つ前の画面（作成画面の中は前のステップ） |
 | ログイン・登録の完了 | S-12 | 開こうとしていた画面（BR-14） |
-| 「場所を探す」（S-16 を重ねて開く） | S-07、S-13、S-15、S-17、S-19 | 選んだら元の画面に戻る |
+| （v28）ログインの要る操作（確認ダイアログから） | ゲストが使える画面 | S-12（戻り先は今の画面） |
+| 「場所を探す」（S-16 を重ねて開く） | S-07、S-13、S-15、S-17、S-21（v28：S-19 から S-21 に変えた） | 選んだら元の画面に戻る |
 | 「リストに追加」（リストを選ぶシート） | S-05、S-13 のピンのシート、S-16 の結果 | その場でリストに入れる |
 
 以下は目的ごとに分けた図。
@@ -979,14 +999,21 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+    SHOP["お店"]:::my
+    DESK["金沢市の窓口<br>（管理者）<br>お店だと確かめる"]:::shop
+    INV["S-21<br>申請コードを発行"]:::shop
     U["一般の利用者<br>（お店の人）"]:::my
-    S19["S-19<br>お店の申請"]:::shop
+    S19["S-19<br>お店の申請<br>申請コードを入れる"]:::shop
     S21["S-21<br>管理者の画面"]:::shop
     S22["S-22<br>申請の審査"]:::shop
     OK["お店（official）になる<br>最初のキャンペーンを公開"]:::shop
     NG["却下（理由つき）<br>直して申請し直せる"]:::shop
     S20["S-20<br>お店の管理<br>キャンペーン"]:::shop
 
+    SHOP -.->|電話などで連絡| DESK
+    DESK --> INV
+    INV -.->|コードを紙や電話で渡す| SHOP
+    SHOP -->|登録・ログイン| U
     U -->|マイページから| S19
     S19 -->|申請する| S21
     S21 -->|申請を開く| S22
@@ -1038,10 +1065,13 @@ flowchart LR
 
 | 状況 | 動き |
 | --- | --- |
-| ログインしていない状態で、S-12 以外のURLを開いた | S-12 に移る。開こうとしたURLを `redirect` に付ける |
+| ゲストが、ログインの要る画面のURLを開いた（v28） | S-12 に移る。開こうとしたURLを `redirect` に付ける |
+| ゲストが、ログインの要るボタンを押した（v28） | 確認ダイアログ「この操作にはログインが必要です」→「ログイン・登録」で S-12（`redirect` は今の画面） |
+| ゲストが、ゲストの使える画面を開いた（v28） | そのまま見られる |
 | S-12 でログイン・登録した | `redirect` の画面に移る。なければ S-01 |
+| S-12 で「ログインせずに見る」を押した（v28） | `redirect` がゲストの使える画面ならそこへ、そうでなければ S-01 に移る |
 | ログイン済みで S-12 を開いた | S-01 に移る |
-| S-11 でログアウトした | S-12 に移る |
+| S-11 でログアウトした | S-12 に移る（v28：ゲストとして見続けたいときは「ログインせずに見る」） |
 
 ### 6.4 画面ごとの詳細
 
@@ -1052,7 +1082,7 @@ flowchart LR
 | 要素 | 内容 |
 | --- | --- |
 | ロゴ | （v23）画面上部のサイトのヘッダー（6.1）に、ロゴ（`Logo` 部品。落款と明朝の「旅ノート金沢」、小さな英字）。画像ができたら `Logo` 部品の中身だけを差し替える（P-05） |
-| マイページ | スマホ・タブレットは、サイトのヘッダーの右にマイページへのアイコンボタン（CircleUser、aria-label「マイページ」）→ `/mypage`。PC はサイトのヘッダーのメニューから |
+| マイページ | スマホ・タブレットは、サイトのヘッダーの右にマイページへのアイコンボタン（CircleUser、aria-label「マイページ」）→ `/mypage`。PC はサイトのヘッダーのメニューから。（v28、K79）ゲストには、代わりに「ログイン」（LogIn）→ `/login` |
 | 説明 | 「みんなの旅ノートから、金沢の旅を組み立てよう」。（v23）名所の写真のスライドショー（`SceneryShow`、7.9）と合わせて、大きな見出しにする。（v24）どの幅でも、左に縦書きのひとこと（「、」で行を分け、開いたときに筆で書くように現す）と小さな英字、右に上が丸いアーチ形の写真（3:4。外側に金の細い枠、後ろに町家の格子の線、タブレットと PC は雪吊りの絵）。写真の下に、名前、何枚目かのしるし、切り替えのボタン、出典。金箔が舞う（`GoldFlakes`） |
 | ボタン | 「地図で探す」（Map）→ `/map`、「プランを探す」（Search）→ `/search`、「プランを作る」（CirclePlus）→ `/create`（v11 で変更）。（v23）それぞれ、金の縁の丸のアイコン、明朝の名前、ひとことの説明（「写真のピンから、気になる場所を見つける」「タグや天気から、みんなの旅のプランを選ぶ」「行きたい場所を並べて、自分の旅程にする」）、右に ArrowRight を入れた入口の札にする。スマホは縦に3つ、タブレットと PC は横に3つ |
 | ランキング | 見出し「定番以外ランキング」（`SectionHeading`。上に小さな英字「RANKING」）、上位3件のプランカード（順位付き）。カードを押すと S-04。「もっと見る」→ `/ranking?type=minor` |
@@ -1124,6 +1154,8 @@ flowchart LR
 | 非公開に戻す | 確認ダイアログ → `unpublishPlan` → トースト「非公開にしました」→ そのまま下書きとして表示 |
 | 編集 | `/plans/:planId/edit?step=blocks` |
 | スポットをリストに保存 | 新しいリストを作ってスポットを入れる → トースト「リスト『〇〇』に保存しました」と「開く」→ S-15 |
+
+- （v28、K79）ゲストも公開中のプランを見られる。いいね（数は見える）、「コピーして編集」、「スポットをリストに保存」を押すと、ログインの確認ダイアログを出す（BR-14）。ゲストには `hasLiked` を呼ばない
 
 使うAPI：`getPlan(planId)`、`hasLiked(planId)`、`likePlan`、`unlikePlan`、`unpublishPlan`、`createListFromSpots`
 
@@ -1272,7 +1304,7 @@ S-06 の上に画面いっぱいに出すシートとして表示する。v11 �
 | 利用者 | 丸い顔（表示名の最初の1文字）、「〇〇さん」（表示名）、時間に合わせたあいさつの吹き出し（5〜11時「おはようございます」、11〜17時「こんにちは」、それ以外「こんばんは」） |
 | 検索の入口 | Search アイコンと「探す」。押すと `/search` |
 | 切り替え | 「自分のプラン」「いいねしたプラン」「自分の投稿」の3択（URLの `tab`。`mine`、`liked`、`posts`）（v11 で「自分の投稿」を追加） |
-| お店・管理者の入口（v11） | 利用者の下に、種類に合わせて1つ出す。一般：「お店として申請する」（Store）→ `/official/apply`。審査中なら「申請を審査中です」、却下されたら「申請が却下されました（理由）」と「申請し直す」。お店：「お店の管理」（Store）→ `/official`。管理者：「管理者の画面」（ShieldCheck）→ `/admin` |
+| お店・管理者の入口（v11） | 利用者の下に、種類に合わせて1つ出す。一般：「お店として申請する（申請コードをお持ちの方）」（Store）→ `/official/apply`（v28、K78）。審査中なら「申請を審査中です」、却下されたら「申請が却下されました（理由）」と「申請し直す」。お店：「お店の管理」（Store）→ `/official`。管理者：「管理者の画面」（ShieldCheck）→ `/admin` |
 | 一覧 | 写真のカード（7.7）の格子。1枚目は横いっぱい、2枚目からは2列。2枚目以降が奇数のときは、最後の1枚も横いっぱい |
 | 自分のプラン | 更新日時の新しい順。カード左上に「公開中」（Globe）または「下書き」（FilePen）のラベル。カード右上のメニュー（EllipsisVertical）：「編集」「非公開に戻す」（公開中のみ）「削除」 |
 | いいねしたプラン | いいねした日時の新しい順。カード右上の Heart ボタンで取り消し（一覧から消える） |
@@ -1302,13 +1334,14 @@ S-06 の上に画面いっぱいに出すシートとして表示する。v11 �
 | 要素 | 内容 |
 | --- | --- |
 | 背景 | （v23）名所の写真（`PhotoBackdrop`、7.7） |
-| ヘッダー | 「ログイン」または「新規登録」。戻るボタンはない（ログイン必須のため） |
+| ヘッダー | 「ログイン」または「新規登録」。（v28、K79）左に戻るボタン（履歴で戻る。履歴がなければ S-01） |
 | ロゴ | 画面上部に縦書きの題字。右に雪の結晶の飾り（Snowflake）、`Logo` 部品、朱色の落款「金沢」。左に「みんなの旅ノートから、金沢の旅を組み立てよう」（6.5 の `homeLead`）を「、」の後ろで2行に分けて置く |
 | マスコット | 題字のひとことの左下に、マスコット「おちゃねこ」（7.7。v21 で「ちょうちんねこ」から名前を変えた）。猫の上に、名前「おちゃねこ」と役割「金沢の旅の案内役」を明朝で出す（K73）。絵は飾りなので読み上げない |
 | 切り替え | 「ログイン」「新規登録」の2択（URLの `mode`） |
 | ログイン | メールアドレス、パスワード、「ログイン」ボタン（LogIn） |
 | 新規登録 | 表示名、メールアドレス、パスワード（「8文字以上」と表示）、「登録する」ボタン（UserPlus） |
 | 案内 | 「パスワードを忘れた場合は、チームに連絡してください」。すりガラスの箱の下に置く |
+| ログインせずに見る（v28、K79） | 案内の下に「ログインせずに見る」（ArrowRight）。`redirect` がゲストの使える画面ならそこへ、そうでなければ S-01 へ |
 
 - 切り替え、入力欄、ボタンは、1つのすりガラスの箱に入れる（7.7）
 - 切り替えても入力欄を出し直さない。入力した内容とカーソルを残し、表示名の欄だけを 0.25 秒で開閉する。新規登録に切り替えて「登録する」が画面の外に出るときは、見える位置まで動かす（K67）
@@ -1349,6 +1382,7 @@ K37 で決定。
 | 読み込み中 | スケルトン |
 | 見つからない | 「このスポットは見つかりません」とホームへのボタン |
 | 使用中止 | 「このスポットは使用中止です」の注意を上に出す。「リストに追加」「ここに投稿」は押せない |
+| （v28）ゲスト | 「リストに追加」「ここに投稿」を押すと、ログインの確認ダイアログ（BR-14） |
 | 投稿が0件 | Camera アイコン、「まだ投稿がありません。行ったら最初の投稿をしてみませんか」 |
 | エラー | エラー表示 |
 
@@ -1363,6 +1397,7 @@ K37 で決定。
 | 絞り込み | 検索欄の下に「定番以外だけ」の切り替えのチップ（URL の `minor=1`） |
 | 地図 | 金沢市の地図（`MapView`、BR-24）。使用中のスポットのピン |
 | ピンのシート | ピンを押すと下からシート。スポット名、種類のラベル、紹介文か住所、投稿の写真（最大5枚を横に並べる）、「詳細」→ S-05、「リストに追加」（BookmarkPlus）、「ここに投稿」（Camera） |
+| （v28）ゲスト | ピンのシートの「リストに追加」「ここに投稿」を押すと、ログインの確認ダイアログ（BR-14） |
 | 現在地 | 右下に「現在地」（LocateFixed）。押したときだけ端末の現在地を使い、金沢市の中なら移動する。外なら「現在地が金沢市の外です」。保存も送信もしない |
 
 - ピンを選ぶと URL の `spot` を変える（戻るでシートを閉じられる。共有したURLを開くと同じピンが選ばれる）
@@ -1430,12 +1465,12 @@ K37 で決定。
 | --- | --- |
 | 見出し | 戻る（ArrowLeft）、検索欄「スポット名を入力」 |
 | このサイトのスポット | 入力するたびに、このサイトのスポット（`getSpots()` の結果）を画面の中で絞り込んで最大10件。スポット名、種類のラベル、紹介文か住所 |
-| 場所を探す | 一覧の下に「見つからないときは：OpenStreetMap で探す」（Search）ボタン。押したときだけ Nominatim で探す（BR-19）。押したあと1秒は押せない |
+| 場所を探す | 一覧の下に「見つからないときは：OpenStreetMap で探す」（Search）ボタン。押したときだけ Nominatim で探す（BR-19）。押したあと1秒は押せない。（v28、K79）ゲストには、ボタンの代わりに「ログインすると、ここにない場所も探せます」と「ログイン・登録」 |
 | 場所の候補 | 名前、場所の種類、住所（短くしたもの）。すでにこのサイトにある場所（`osm_ref` が同じ）は、このサイトのスポットとして出す |
 | 出典 | 候補の下に「場所の情報：© OpenStreetMap contributors」 |
 
 - 候補を選ぶと BR-20 の確かめを行う。近くに同じ名前のスポットがあればそれに置き換え、近くに別のスポットがあれば「近くに〇〇があります」と先に見せる
-- 選んだあとの動きは開いた元の画面が決める（S-13 はピンのシート、S-07 はリストに入れてプランに追加、S-15 はリストに追加、S-17 は投稿するスポット、S-19 はお店のスポット）
+- 選んだあとの動きは開いた元の画面が決める（S-13 はピンのシート、S-07 はリストに入れてプランに追加、S-15 はリストに追加、S-17 は投稿するスポット、S-21 は申請コードを発行するスポット（v28。S-19 はコードでスポットが決まるので開かない））
 - 登録はこの時点では行わず、選んだ元の画面で「リストに追加」などを押したときに行う
 
 | 状態 | 表示 |
@@ -1516,6 +1551,7 @@ K29 で決定（BR-23）。
 | 想定外のエラー | エラーが発生しました。時間をおいてもう一度お試しください |
 | ログインの期限切れ | ログインの有効期限が切れました。もう一度ログインしてください |
 | 権限がない | この操作はできません |
+| （v28）ログインの確認 | 題「この操作にはログインが必要です」、本文「ログインまたは新規登録をすると、いいね、プランの作成、リスト、スポットの投稿ができます」、ボタン「ログイン・登録」「やめる」 |
 | 再読み込みボタン | もう一度読み込む |
 | 未保存の確認 | 編集内容が保存されていません。移動しますか？ |
 | 復元の確認 | 前回の編集内容を復元しますか？ |
@@ -1542,7 +1578,8 @@ K29 で決定（BR-23）。
 | --- | --- |
 | ヘッダー | 戻る、「お店として申請する」 |
 | 説明 | 「金沢市内のお店・施設の方は、申請して承認されると、キャンペーンを載せられます。審査は金沢市の担当者（管理者）が行います」 |
-| お店のスポット | 「スポットを選ぶ」→ S-16。すでにお店があるスポットは選べない |
+| 申請コード（v28、K78） | 最初はこの欄だけを出す。「申請コード（8文字）」の入力欄と「確かめる」（KeyRound）。下に「申請コードは、金沢市の観光の窓口にお問い合わせください」。正しければ、お店のスポットの名前を出して、下の入力欄を開く |
+| お店のスポット | 申請コードで決まったスポットの名前（選び直せない。v28 で「スポットを選ぶ」はやめた） |
 | お店の情報 | お店の名前（30文字まで）、お店の紹介（300文字まで） |
 | 担当者 | 担当者の名前（30文字まで）、メールアドレス、電話番号。「ほかの利用者には表示しません」と添える |
 | 最初のキャンペーン（任意） | 「キャンペーンも一緒に申請する」を選ぶと、BR-27 の項目の入力欄を出す（`CampaignForm`） |
@@ -1550,9 +1587,15 @@ K29 で決定（BR-23）。
 | 下部ボタン | 「申請する」（Send）→ 確認ダイアログ → トースト「申請しました」→ `/mypage` |
 
 - 審査中の申請があるときは、この画面に「審査中です」と出し、入力欄は出さない
-- 却下されたあとに開くと、前の内容を入れた状態から始める
+- 却下されたあとに開くと、前の内容を入れた状態から始める。（v28）申請コードの欄は出さない（BR-26）
 
-使うAPI：`getMyApplication()`、`submitApplication`、`uploadCampaignImage`
+| 状態（v28、K78） | 表示 |
+| --- | --- |
+| コードが違う・期限切れ・使用済み・取り消し済み | 「申請コードが正しくありません。窓口にお問い合わせください」（どれなのかは出さない） |
+| 続けて間違えた | 「入力の回数が多すぎます。しばらくしてからお試しください」 |
+| そのスポットにすでにお店がある | 「このスポットには、すでにお店があります」 |
+
+使うAPI：`getMyApplication()`、`checkShopInvite`（v28）、`submitApplication`、`uploadCampaignImage`
 
 #### S-20 お店の管理
 
@@ -1573,12 +1616,13 @@ K29 で決定（BR-23）。
 | 要素 | 内容 |
 | --- | --- |
 | ヘッダー | 戻る、「管理者の画面」 |
-| 切り替え | 「申請」「お店」「投稿」の3択（URL の `tab`） |
+| 切り替え | 「申請」「申請コード」（v28）「お店」「投稿」の4択（URL の `tab`） |
 | 申請 | 審査中を古い順、その下に審査済みを新しい順。お店の名前、スポット名、申請日。押すと S-22 |
+| 申請コード（v28、K78） | 「申請コードを発行する」（KeyRound）→ S-16 でお店のスポットを選ぶ（まだないスポットはここで登録する。BR-20）→ 確認ダイアログ → コードを大きく出すダイアログ（「このコードは今だけ表示します。お店に渡してください」「コピー」）。下に発行したコードの一覧を新しい順：スポット名、発行日、期限、状態（未使用・使用済み（申請した人の表示名）・期限切れ・取り消し）。未使用のものはメニュー「取り消す」。コードそのものは一覧に出さない |
 | お店 | お店の一覧：名前、スポット名、状態、今のキャンペーンの題名。メニュー：「お店を停止」「再開」「キャンペーンを停止」「再開」（理由を書くダイアログ） |
 | 投稿 | スポットの投稿を新しい順に20件ずつ。メニュー：「非表示にする」「再表示する」。スポット名を押すと S-05 のメニューから「スポットを使用中止にする」 |
 
-使うAPI：`getApplications()`、`getShops()`、`getAllSpotPosts({ page })`、`setShopStatus`、`setCampaignStatus`、`setSpotPostHidden`、`setSpotActive`
+使うAPI：`getApplications()`、`getShopInvites()`（v28）、`issueShopInvite`（v28）、`revokeShopInvite`（v28）、`getShops()`、`getAllSpotPosts({ page })`、`setShopStatus`、`setCampaignStatus`、`setSpotPostHidden`、`setSpotActive`
 
 #### S-22 申請の審査
 
@@ -1885,13 +1929,14 @@ flowchart TD
 | `SegmentedControl` | components/common | `options`、`value`、`onChange` | S-10、S-11、S-12 |
 | `BottomSheet` | components/common | `open`、`title`、`onClose` | S-07 |
 | `ConfirmDialog` | components/common | `title`、`message`、`confirmLabel`、`danger?`、`onConfirm` | S-04、S-06、S-11 |
+| `useRequireLogin`（v28） | hooks | `() → (action: () => void) => void`。ログインしていれば `action` をそのまま行い、ゲストならログインの確認ダイアログ（6.5）を出す | S-04、S-05、S-13、S-14 など、ログインの要るボタン |
 | `useToast` | components/common | `show({ type, message })` | 全画面 |
 | `BlockList` | components/blocks | `blocks`、`mode: 'view' \| 'edit'`、編集用の操作関数 | S-04、S-06、S-09 |
 | `SpotBlockCard` / `MoveConnector` / `CommentBlockCard` | components/blocks | 各ブロックのデータ、`mode` | BlockList の中 |
 | `MapView`（v11） | components/map | `spots: Spot[]`、`selectedSpotId?`、`onSelectSpot?`、`interactive?`、`fitToSpots?`、`edgeZoom?`（K66）、`targetPin?`、`focus?`（K69）、`height` | S-05、S-13、S-15、S-22 |
 | `RouteMap`（v11） | components/map | `stops: RouteStop[]`、`onSelectStop?` | S-04、S-06 |
 | `SpotSheet`（v11） | components/map | `spot`、`onClose` | S-13 |
-| `PlaceSearch`（v11） | components/map | `open`、`onSelect(result: SpotOrCandidate)`、`onClose` | S-16 として S-07、S-13、S-15、S-17、S-19 |
+| `PlaceSearch`（v11） | components/map | `open`、`onSelect(result: SpotOrCandidate)`、`onClose` | S-16 として S-07、S-13、S-15、S-17、S-21（v28） |
 | `AddToListSheet`（v11） | components/common | `spot: SpotOrCandidate`、`open`、`onClose` | S-05、S-13、S-16 |
 | `ListCard`（v11） | components/common | `list: ListSummary` | S-14 |
 | `SpotPostCard`（v11） | components/common | `post: SpotPost`、`menu?` | S-05、S-21 |
@@ -2023,11 +2068,11 @@ PC での画面ごとの並べ方
 
 ### 7.10 案内役の「おちゃねこ」（v21、K73）
 
-マスコット「おちゃねこ」を、金沢の旅の案内役にする。ログインしているあいだ、どの画面でも左下にいて、吹き出しで話す。（v22）共有されたプラン（S-24）では、ログインしていない人にも出す。絵はメンバーが手で描いたドット絵（K64）をそのまま使い、新しい絵は足さない。
+マスコット「おちゃねこ」を、金沢の旅の案内役にする。どの画面でも左下にいて、吹き出しで話す。（v22）共有されたプラン（S-24）では、ログインしていない人にも出す。（v28、K79）ゲストが使える画面でも、ログインしていない人に出す。絵はメンバーが手で描いたドット絵（K64）をそのまま使い、新しい絵は足さない。
 
 | 部分 | 見た目と動き |
 | --- | --- |
-| 出す画面 | ログインしているときの、`AppLayout` を使うすべての画面（`OchanekoGuide`）。（v22）S-24 共有されたプランは、ログインしていなくても出す（`AppLayout` の `guideForGuests`）。S-12 は 7.7 のとおり |
+| 出す画面 | `AppLayout` を使うすべての画面（`OchanekoGuide`）。ログインしていなくても出す（v28。`guideForGuests` はいらなくなる）。S-12 は 7.7 のとおり |
 | 場所 | 左下（左から `--space-3`）。スマホ・タブレットは、下部タブ、下部ボタン、またはその両方の上。PC は画面の左下（v25：v23 で左のメニューはなくなった） |
 | 大きさ | スマホ・タブレットは 72px、PC は 96px（`MascotSprite`、7.7 と同じ動き） |
 | 名札 | 吹き出しを出していないときは、猫の上に明朝の「おちゃねこ」の小さな札 |
@@ -2299,6 +2344,8 @@ erDiagram
     spots ||--o{ spot_posts : "投稿される"
     spot_posts ||--o{ spot_post_images : "写真を持つ"
     profiles ||--o{ shop_applications : "申請する"
+    spots ||--o{ shop_invites : "申請コード"
+    shop_invites |o--o| shop_applications : "申請に使う"
     spots ||--o| shops : "お店になる"
     profiles ||--o| shops : "管理する"
     shops ||--o{ campaigns : "載せる"
@@ -2334,7 +2381,16 @@ erDiagram
         uuid id PK
         uuid user_id FK
         int spot_id FK
+        uuid invite_id FK "v28"
         text status "pending approved rejected"
+    }
+    shop_invites {
+        uuid id PK
+        text code_hash "v28 元のコードは残さない"
+        int spot_id FK
+        timestamptz expires_at
+        uuid used_by FK
+        timestamptz revoked_at
     }
     shops {
         uuid id PK
@@ -2524,12 +2580,38 @@ erDiagram
 | contact_email | text | 必須、メールアドレスの形式 | 同上 |
 | contact_phone | text | 必須、数字とハイフン、20文字まで | 同上 |
 | campaign_draft | jsonb | 任意 | 最初のキャンペーン（BR-27 の項目） |
+| invite_id | uuid | 必須（v28）、shop_invites を参照 | 使った申請コード。申請し直しも同じもの |
 | status | text | ‘pending’、‘approved’、‘rejected’。既定値 ‘pending’ |  |
 | reject_reason | text | 任意、200文字まで |  |
 | reviewed_by | uuid | 任意、profiles を参照 | 審査した管理者 |
 | created_at, reviewed_at | timestamptz |  |  |
 
 1人が持てる ‘pending’ の申請は1つ（部分的な一意の制約）。
+
+**（v28）shop_invites**（申請コード。BR-26、K78）
+
+| 列 | 型 | 制約 | 説明 |
+| --- | --- | --- | --- |
+| id | uuid | 主キー、自動生成 |  |
+| code_hash | text | 必須、重複不可 | コードを大文字にして空白とハイフンを除いたものの SHA-256。元のコードは保存しない |
+| spot_id | int | 必須、spots を参照 | お店のスポット |
+| created_by | uuid | 必須、profiles を参照 | 発行した管理者 |
+| created_at | timestamptz | 既定値 now() |  |
+| expires_at | timestamptz | 必須 | 発行から30日 |
+| used_by | uuid | 任意、profiles を参照 | 申請に使った人 |
+| used_at | timestamptz | 任意 |  |
+| revoked_at | timestamptz | 任意 | 取り消した日時 |
+
+- 同じスポットの、使われていない・取り消されていないコードは1つ（部分的な一意の制約）
+
+**（v28）shop_invite_failures**（申請コードの入力の失敗。続けて間違えた人を止めるため）
+
+| 列 | 型 | 制約 | 説明 |
+| --- | --- | --- | --- |
+| user_id | uuid | 必須、profiles を参照 |  |
+| failed_at | timestamptz | 既定値 now() |  |
+
+- 1時間より前の行は数えない（消してもよい）。入力したコードは保存しない
 
 **（v11）shops**（お店。BR-25〜BR-27）
 
@@ -2583,7 +2665,7 @@ erDiagram
 | reason | text | 任意、200文字まで |  |
 | created_at | timestamptz | 既定値 now() |  |
 
-（v11）インデックス：spots (source)、list_spots (spot_id)、spot_posts (spot_id, created_at)、spot_posts (user_id)、campaigns (shop_id, status)、shop_applications (status)
+（v11）インデックス：spots (source)、list_spots (spot_id)、spot_posts (spot_id, created_at)、spot_posts (user_id)、campaigns (shop_id, status)、shop_applications (status)、（v28）shop_invite_failures (user_id, failed_at)
 
 ### 9.3 ビュー plan_summaries
 
@@ -2615,7 +2697,14 @@ erDiagram
 
 ### 9.4 アクセス制御（RLS）
 
-サイトはログイン必須なので、データベースもログインユーザー（`authenticated`）にだけ読み書きを許す。未ログイン（`anon`）にはどのテーブルも許可しない。
+（v28、K79）ゲスト（`anon`）には、ゲストが見られるものを読むことだけを許す。作る・変える・消すは、いまと同じくログインユーザー（`authenticated`）だけ。
+
+| ゲスト（`anon`）に読ませる | 読ませない |
+| --- | --- |
+| spots と spot_summaries、tags、公開中のプラン（plans、plan_blocks、plan_tags と plan_summaries）、非表示でない spot_posts と spot_post_images、shops（名前と紹介とスポット）、campaigns（active で期間中のもの） | 下書きのプラン、likes（誰が押したか）、profiles（表示名のほかの列）、lists、list_spots、shop_applications、shop_invites、shop_invite_failures、campaign_rewards、admin_actions |
+
+- いいねの数と作成者の表示名は、plan_summaries と spot_posts の取得の結果としてだけ出す。likes と profiles のテーブルそのものは `anon` に読ませない（ビューを `security_invoker` のままにするなら、数と表示名を返す `security definer` の関数を間にはさむ。作り方は実装で決めてよいが、上の「読ませない」を守る）
+- ゲストが呼べる RPC は読むものだけ：search_plans、ranking_by_season、get_shared_plan。register_spot など書く RPC は `authenticated` だけ
 
 | テーブル | 読む | 作る | 変える | 消す |
 | --- | --- | --- | --- | --- |
@@ -2628,6 +2717,8 @@ erDiagram
 | （v11）lists、list_spots | 本人 | 本人 | 本人 | 本人 |
 | （v11）spot_posts、spot_post_images | is_hidden = false ならログインユーザー。非表示は本人と管理者 | RPC `save_spot_post` だけ | RPC `save_spot_post` だけ（本人） | 本人 |
 | （v11）shop_applications | 本人と管理者 | 本人（RPC `submit_application`） | 不可（審査は RPC `review_application`） | 不可 |
+| （v28）shop_invites | 管理者 | RPC `issue_shop_invite` だけ | RPC だけ（使ったとき、取り消したとき） | 不可 |
+| （v28）shop_invite_failures | 不可 | RPC `check_shop_invite`、`submit_application` だけ | 不可 | 不可 |
 | （v11）shops | ログインユーザー | RPC だけ | 本人（name、introduction だけ） | 不可 |
 | （v11）campaigns | ログインユーザー | 本人のお店（status が active のお店だけ） | 本人のお店（status を ‘stopped’ にはできない、‘stopped’ のものは変えられない） | 不可 |
 | （v11）campaign_rewards | 本人と、そのお店の本人（数を数えるため） | RPC `save_spot_post` だけ | RPC `use_reward` だけ | 不可 |
@@ -2636,7 +2727,7 @@ erDiagram
 - 「管理者」は `profiles.role = 'admin'`。判定はデータベースの関数 `is_admin()` で行い、RLS と RPC で使う
 - 担当者の名前と連絡先は shop_applications にだけ置き、本人と管理者以外が読めないようにする
 
-RPC（search_plans、save_plan、v11 で増えるもの。10.9）の実行権限も `authenticated` にだけ与える。
+RPC（search_plans、save_plan、v11 で増えるもの。10.9）の実行権限も `authenticated` にだけ与える。（v28）ただし search_plans、ranking_by_season、get_shared_plan は `anon` にも与える。
 
 Storage（バケット `plan-images`）
 
@@ -2948,6 +3039,8 @@ export type ErrorCode =
   | 'PLACE_SEARCH_DISABLED'    // （v11）場所の検索を止めている（BR-19）
   | 'PLACE_SEARCH_FAILED'      // （v11）Nominatim の失敗、回数の制限（429）
   | 'CAMPAIGN_NOT_ELIGIBLE'    // （v11）特典の対象でない（期限切れなど）
+  | 'INVITE_INVALID'           // （v28）申請コードが違う・期限切れ・使用済み・取り消し済み
+  | 'TOO_MANY_ATTEMPTS'        // （v28）申請コードを続けて間違えた
   | 'UNKNOWN';
 
 export class ApiError extends Error {
@@ -2964,28 +3057,28 @@ export class ApiError extends Error {
 | RPC の例外で、メッセージが 10.6 の検証コード | VALIDATION |
 | Supabase Auth の「認証情報が違う」 | AUTH_INVALID_CREDENTIALS |
 | Supabase Auth の「登録済み」 | AUTH_EMAIL_TAKEN |
-| （v11）RPC の例外で、メッセージが `LIMIT_REACHED`、`OUT_OF_AREA`、`CAMPAIGN_NOT_ELIGIBLE` | 同じ名前のコード |
+| （v11）RPC の例外で、メッセージが `LIMIT_REACHED`、`OUT_OF_AREA`、`CAMPAIGN_NOT_ELIGIBLE`（v28：`INVITE_INVALID`、`TOO_MANY_ATTEMPTS` も） | 同じ名前のコード |
 | （v11）`VITE_PLACE_SEARCH_ENABLED=false` | PLACE_SEARCH_DISABLED |
 | （v11）Nominatim の 4xx・5xx、または fetch の失敗 | PLACE_SEARCH_FAILED |
 | それ以外 | UNKNOWN |
 
-画面は `ErrorCode` ごとに 6.5 の文言を表示する。`UNAUTHORIZED` のときはログイン画面へ移す。
+画面は `ErrorCode` ごとに 6.5 の文言を表示する。`UNAUTHORIZED` のときはログイン画面へ移す。（v28）`INVITE_INVALID` と `TOO_MANY_ATTEMPTS` の文言は 6.4 S-19。
 
 ### 10.3 関数一覧
 
 | 関数 | 引数 → 戻り値 | 実体 | ログイン | 画面 |
 | --- | --- | --- | --- | --- |
-| `getTags` | `() → Tag[]` | tags を sort_order 順に取得 | 必要 | S-02, S-08 |
-| `getSpots` | `() → Spot[]` | 使用中のスポットを spot_summaries からエリア、sort_order、id の順に全件取得（v11：利用者のスポットも含む。エリアが空のものは最後） | 必要 | S-13, S-16 |
-| `searchPlans` | `({ tagIds: number[], page: number }) → SearchResult` | RPC search_plans | 必要 | S-03 |
-| `getRanking` | `({ type: 'overall' \| 'minor' \| RankingChoice, limit: number }) → PlanSummary[]`（v25。`RankingChoice` は `lib/ranking.ts`。limit は最大100） | 総合・定番以外・タグは plan_summaries、季節は RPC ranking_by_season。BR-11 の順 | 必要 | S-01, S-10 |
-| `getPlan` | `(planId: string) → PlanDetail \| null` | plans とブロック、タグ、作成者、コピー元、いいね数 | 必要 | S-04, S-06 |
+| `getTags` | `() → Tag[]` | tags を sort_order 順に取得 | 不要（v28） | S-02, S-08 |
+| `getSpots` | `() → Spot[]` | 使用中のスポットを spot_summaries からエリア、sort_order、id の順に全件取得（v11：利用者のスポットも含む。エリアが空のものは最後） | 不要（v28） | S-13, S-16 |
+| `searchPlans` | `({ tagIds: number[], page: number }) → SearchResult` | RPC search_plans | 不要（v28） | S-03 |
+| `getRanking` | `({ type: 'overall' \| 'minor' \| RankingChoice, limit: number }) → PlanSummary[]`（v25。`RankingChoice` は `lib/ranking.ts`。limit は最大100） | 総合・定番以外・タグは plan_summaries、季節は RPC ranking_by_season。BR-11 の順 | 不要（v28） | S-01, S-10 |
+| `getPlan` | `(planId: string) → PlanDetail \| null` | plans とブロック、タグ、作成者、コピー元、いいね数 | 公開中は不要（v28）。下書きは本人 | S-04, S-06 |
 | `savePlan` | `(input: SavePlanInput) → { id: string }` | RPC save_plan | 必要 | S-06, S-08, S-09 |
 | `unpublishPlan` | `(planId: string) → void` | plans を更新（status = draft、published_at = null） | 必要 | S-04, S-11 |
 | `deletePlan` | `(planId: string) → void` | 写真を削除してから plans を削除（BR-10） | 必要 | S-11 |
 | `uploadPlanImage` | `(file: File) → { path: string, url: string }` | 縮小・変換して Storage へ（BR-13） | 必要 | S-08 |
 | `likePlan` / `unlikePlan` | `(planId: string) → void` | likes に追加 / 削除。すでに同じ状態ならエラーにしない | 必要 | S-04, S-11 |
-| `hasLiked` | `(planId: string) → boolean` | likes を確認 | 必要 | S-04 |
+| `hasLiked` | `(planId: string) → boolean` | likes を確認 | 必要（v28：ゲストには呼ばない） | S-04 |
 | `getMyPlans` | `() → PlanSummary[]` | 自分のプランを更新日時の新しい順 | 必要 | S-11 |
 | `getLikedPlans` | `() → PlanSummary[]` | いいねしたプランをいいね日時の新しい順 | 必要 | S-11 |
 | `signUp` | `({ email, password, displayName }) → AuthUser` | Supabase Auth | — | S-12 |
@@ -2993,7 +3086,7 @@ export class ApiError extends Error {
 | `signOut` | `() → void` | Supabase Auth | — | S-11 |
 | `getCurrentUser` | `() → AuthUser \| null` | 現在のログイン状態（v11：role を含む） | — | useAuth |
 
-（v11）増える関数
+（v11）増える関数。（v28）ゲストも呼べるのは `getSpot`、`getSpotPosts`、`getPlansBySpot`、`getSharedPlan`。ほかはログインが必要
 
 | 関数 | 引数 → 戻り値 | 実体 | 画面 |
 | --- | --- | --- | --- |
@@ -3019,11 +3112,13 @@ export class ApiError extends Error {
 | `getSharedPlan` | `(token: string) → PlanDetail \| null` | RPC get_shared_plan。ログインしていなくても呼べる（BR-30） | S-24 |
 | `getReward` / `useReward` | `(rewardId) → CampaignReward \| null` / `(rewardId) → void` | 本人の特典 / RPC use_reward | S-23 |
 | `getMyApplication` | `() → ShopApplication \| null` | 自分のいちばん新しい申請 | S-11, S-19 |
-| `submitApplication` | `(input: ApplicationInput) → { id: string }` | RPC submit_application | S-19 |
+| `checkShopInvite`（v28） | `(code: string) → { spotId: number; spotName: string }` | RPC check_shop_invite（BR-26）。違えば `INVITE_INVALID`、続けて間違えたら `TOO_MANY_ATTEMPTS` | S-19 |
+| `submitApplication` | `(input: ApplicationInput) → { id: string }` | RPC submit_application。（v28）`ApplicationInput` に `inviteCode` を足す（申請し直しのときは空）。スポットはコードから決まるので、`spotId` は送らない | S-19 |
 | `getMyShop` / `updateShop` | `() → ShopDetail \| null` / `(input) → void` | 自分のお店、キャンペーン、特典の数 | S-20 |
 | `saveCampaign` / `endCampaign` | `(input: CampaignInput) → { id: string }` / `(campaignId) → void` | campaigns に追加・更新 / status = ended | S-20 |
 | `uploadCampaignImage` | `(file: File) → { path: string; url: string }` | BR-13 | S-19, S-20 |
 | `getApplications` / `getApplication` / `reviewApplication` | `() → ShopApplication[]` / `(id) → ShopApplication \| null` / `({ id, approve: boolean, reason? }) → void` | 管理者のみ。審査は RPC review_application | S-21, S-22 |
+| `getShopInvites` / `issueShopInvite` / `revokeShopInvite`（v28） | `() → ShopInvite[]` / `(spotId: number) → { code: string; expiresAt: string }` / `(inviteId: string) → void` | 管理者のみ。shop_invites / RPC issue_shop_invite / RPC admin_set_status（`invite`、`revoked`） | S-21 |
 | `getShops` / `setShopStatus` / `setCampaignStatus` | 管理者のみ | RPC admin_set_status | S-21 |
 | `getAllSpotPosts` / `setSpotPostHidden` / `setSpotActive` | 管理者のみ | RPC admin_set_status | S-21 |
 
@@ -3397,9 +3492,11 @@ https://www.google.com/maps/dir/?api=1
 | `check_campaign_eligibility(p_spot_id int, p_lat float8, p_lng float8, p_accuracy float8) returns table(eligible boolean, distance_m int, campaign_id uuid)` | BR-28。保存はしない。投稿画面で対象かどうかを見せるために使う |
 | `get_shared_plan(p_token text) returns jsonb` | BR-30。`anon` にも実行を許す。share_token が合うプランだけを返す（作成者の表示名のほかの利用者の情報は返さない） |
 | `use_reward(p_reward_id uuid) returns void` | 本人の特典で、受け取った日のうち（日本時間）で、未使用なら used_at を入れる。そうでなければ `CAMPAIGN_NOT_ELIGIBLE` |
-| `submit_application(p_input jsonb) returns uuid` | BR-26。一般の利用者で、審査中の申請がなく、スポットにお店がないときだけ受け付ける |
+| `submit_application(p_input jsonb) returns uuid` | BR-26。一般の利用者で、審査中の申請がなく、スポットにお店がないときだけ受け付ける。（v28、K78）初めての申請は `p_input.invite_code` を確かめる（`check_shop_invite` と同じ）。スポットはコードのものを使い、コードに used_by と used_at を入れる。却下のあとの申請し直しは、その人が前に使ったコードをそのまま使う |
+| `check_shop_invite(p_code text) returns table(spot_id int, spot_name text)`（v28） | BR-26。一般の利用者だけ。直近1時間の失敗が10回以上なら `TOO_MANY_ATTEMPTS`。コードが違う・期限切れ・使用済み・取り消し済みなら失敗を記録して `INVITE_INVALID`（どれなのかは返さない）。使ったことにはしない |
+| `issue_shop_invite(p_spot_id int) returns table(code text, expires_at timestamptz)`（v28） | 管理者のみ。使用中のスポットで、お店がまだないときだけ。同じスポットの未使用のコードは取り消してから、BR-26 の決まりでコードを作り、ハッシュだけを保存して、元のコードを1度だけ返す。admin_actions に記録する |
 | `review_application(p_id uuid, p_approve boolean, p_reason text) returns void` | 管理者のみ。承認なら、申請者の role を official にし、shops と、campaign_draft があれば campaigns を作る。却下なら理由を必須にする。admin_actions に記録する |
-| `admin_set_status(p_target text, p_id text, p_value text, p_reason text) returns void` | 管理者のみ。お店（active / suspended）、キャンペーン（active / stopped）、投稿（hidden / shown）、スポット（active / inactive）を変え、admin_actions に記録する |
+| `admin_set_status(p_target text, p_id text, p_value text, p_reason text) returns void` | 管理者のみ。お店（active / suspended）、キャンペーン（active / stopped）、投稿（hidden / shown）、スポット（active / inactive）、（v28）申請コード（revoked。未使用のものだけ）を変え、admin_actions に記録する |
 
 ## 11. フロントエンド設計
 
@@ -3498,10 +3595,11 @@ Kanazawa_Trip/
 ### 11.3 ログイン状態
 
 - `App.tsx` で `AuthProvider` を置き、`useAuth()` で `{ user: AuthUser | null, isLoading: boolean }` を取得する
-- `/login` 以外のすべてのルートを `RequireAuth` で囲む。未ログインなら現在のURL（パスとクエリ）を `redirect` に付けて `/login` へ移す
+- （v28、K79）ログインの要るルート（11.5 で `RequireAuth` のもの）だけを `RequireAuth` で囲む。未ログインなら現在のURL（パスとクエリ）を `redirect` に付けて `/login` へ移す
+- （v28）ゲストが使える画面は `user` が null でも表示する。ログインの要るボタンは `useRequireLogin`（7.6）を通して押す。ゲストのときは、ログインの要るデータ（`hasLiked`、`getLists` など）を取りに行かない
 - `isLoading` の間は、画面の代わりに読み込み中の表示を出す（ログイン画面へ一瞬移るのを防ぐ）
 - api が `UNAUTHORIZED` を投げたら、トースト「ログインの有効期限が切れました。もう一度ログインしてください」を出して `/login` へ移す
-- 各画面は「ログイン済み」を前提に作ってよい（`user` が null の場合の分岐を各画面に書かない）
+- `RequireAuth` の中の画面は「ログイン済み」を前提に作ってよい。（v28）ゲストが使える画面（11.5 の「なし」）は `user` が null の場合も作る
 - 別のタブで利用者が入れ替わったとき（BR-14）：`api/auth.ts` の `onAuthChange` は、`onAuthStateChange` の `SIGNED_IN` で利用者の id が変わったら、利用者の情報を読み直して知らせる。`AuthProvider` はそれを受けて `hooks/applyAuthChange.ts` で状態を変え、キャッシュを捨てる。Supabase のコールバックの中で別の呼び出しを待つと止まることがあるので、コールバックを抜けてから読み直す
 
 ### 11.4 作成画面の状態
@@ -3549,25 +3647,25 @@ type EditorState = {
 | パス | 画面 | 囲み |
 | --- | --- | --- |
 | `/login` | LoginPage | なし（ログイン済みなら `/` へ） |
-| `/` | HomePage | RequireAuth |
-| `/search` | SearchPage | RequireAuth |
-| `/search/results` | SearchResultsPage | RequireAuth |
+| `/` | HomePage | なし（v28、ゲストも見られる） |
+| `/search` | SearchPage | なし（v28、ゲストも見られる） |
+| `/search/results` | SearchResultsPage | なし（v28、ゲストも見られる） |
 | `/plans/new` | PlanEditorPage | RequireAuth |
-| `/plans/:planId` | PlanDetailPage | RequireAuth |
+| `/plans/:planId` | PlanDetailPage | なし（v28、ゲストも見られる） |
 | `/plans/:planId/edit` | PlanEditorPage | RequireAuth |
-| `/ranking` | RankingPage | RequireAuth |
+| `/ranking` | RankingPage | なし（v28、ゲストも見られる） |
 | `/mypage` | MyPage | RequireAuth |
-| （v11）`/map` | MapPage | RequireAuth |
-| （v11）`/spots/:spotId` | SpotPage | RequireAuth |
+| （v11）`/map` | MapPage | なし（v28、ゲストも見られる） |
+| （v11）`/spots/:spotId` | SpotPage | なし（v28、ゲストも見られる） |
 | （v11）`/create` | CreatePage | RequireAuth |
 | （v11）`/lists`、`/lists/:listId` | ListsPage、ListPage | RequireAuth |
 | （v11）`/shared/:token` | SharedPlanPage | なし（ログイン不要。BR-30） |
 | （v11）`/posts/new`、`/posts/:postId/edit` | SpotPostPage | RequireAuth |
-| （v11）`/plans/:planId/navi` | NaviPage | RequireAuth |
+| （v11）`/plans/:planId/navi` | NaviPage | なし（v28、ゲストも見られる） |
 | （v11）`/official/apply`、`/official` | ApplyPage、ShopPage | RequireAuth と RequireRole（`/official/apply` は user、`/official` は official） |
 | （v11）`/admin`、`/admin/applications/:applicationId` | AdminPage、ReviewPage | RequireAuth と RequireRole admin |
 | （v11）`/rewards/:rewardId` | RewardPage | RequireAuth |
-| `*` | NotFoundPage | RequireAuth |
+| `*` | NotFoundPage | なし（v28、ゲストも見られる） |
 - 画面が変わったら一番上までスクロールする（ブラウザの戻るでは元の位置に戻す）
 
 ### 11.6 テスト
@@ -3805,6 +3903,8 @@ GitHub の Issue として登録して進捗を管理する。各 Issue の本�
 | I-46 | 全画面を金沢の見た目にそろえ、サイトのヘッダーとフッターを付ける。飾りの絵と動きを足す（v23・v24、K74、K75） | I-44、I-45 | 6.1、6.4 S-01・S-12、7.1、7.2、7.4、7.6、7.7、7.8、7.9、7.11 |
 | I-47 | ランキングに季節別とタグ別を足し、「もっと見る」で100件まで出す（v25、K76） | — | 4.1 F-23、BR-11、6.4 S-10、10.3、10.4.1、11.5 |
 | I-48 | PC の空いた場所を減らす（S-02 の人気のプランとボタンの位置、S-05 の2列。v26、K77） | — | 6.4 S-02、7.8 |
+| I-49 | お店の申請コード（v28、K78）：shop_invites と失敗の記録、RPC、S-21 の「申請コード」、S-19 のコードの入力、S-11 の入口の文言 | — | 3章、BR-26、6.3、6.4 S-11・S-16・S-19・S-21、9.1、9.2、9.4、10.2、10.3、10.9、14 IT-17 |
+| I-50 | ログインしなくても見られるようにする（v28、K79）：`anon` に読む権限、ルートの `RequireAuth` の付け直し、`useRequireLogin` とログインの確認ダイアログ、ゲストの表示（ヘッダーの「ログイン」、S-12 の戻ると「ログインせずに見る」、S-16 の検索ボタン、おちゃねこ） | — | 3章、BR-14、BR-19、BR-30、6.1〜6.5、7.6、7.10、9.4、10.3、11.3、11.5、14 IT-07・IT-21 |
 
 **人が行うもの**
 
@@ -3826,13 +3926,14 @@ GitHub の Issue として登録して進捗を管理する。各 Issue の本�
 | P-14 | 管理者アカウントとお店役（金沢工業大学）のアカウントの準備。管理者の role の設定は実装担当が Supabase の管理画面で行う | PM、実装担当 | I-36 | BR-25、K53 |
 | P-15 | キャンペーンのデモの準備（金沢工業大学として申請し、キャンペーンを登録する。施設の近くから投稿して特典を出す練習） | PM | I-39、P-14 | BR-26〜BR-28、K39、K53 |
 | P-16 | 教員への確認（デモで金沢工業大学をお店の役にすること、特典つきの投稿の表示） | PM | なし | K39、K48 |
+| P-18 | （v28）本番の Supabase に I-49・I-50 のマイグレーションを反映し、ゲストのブラウザ（ログアウトした状態）で、見られるもの・見られないものを確かめる（IT-07、IT-21）。申請コードを1つ発行して IT-17 を行う | 実装担当、PM | I-49、I-50 | 9.4、9.5、14 |
 | P-17 | 定番・起点の調査と一覧づくり：K60 の決まりで Web の情報を調べ、19.4 の形式の一覧（定番一覧.csv、情報源一覧.csv）を作って実装担当に渡す。I-42 で Claude が補った内容を確かめる。デモの利用者が使い始める前に終える（K59） | PM（メンバーも協力） | P-10 | BR-17、9.7、19.4 |
 
 ### 13.3 実装状況（2026-12-04 時点）
 
 main のコミット `cbccc81`（#116 まで。コードは #115 の `68b3519` が最後で、そのあとは要件定義書の変更だけ）を基準にまとめた（v27）。Vercel の本番は同じコミットで公開されている。この節は、状況が変わったら書き直す。
 
-**まとめ**：4.1 の機能と 6章の24画面は、すべて実装した（v25 で範囲に戻した F-23 季節別・タグ別ランキングも含む）。v26 で決めた I-48（K77）は未着手。実装のプルリクエストで開いているものはない。残りは、本物のデータと実機での確認、人が行う作業。
+**まとめ**：4.1 の機能と 6章の24画面は、すべて実装した（v25 で範囲に戻した F-23 季節別・タグ別ランキングも含む）。v26 で決めた I-48（K77）と、v28 で決めた I-49（K78）・I-50（K79）は未着手。実装のプルリクエストで開いているものはない。残りは、本物のデータと実機での確認、人が行う作業。
 
 調べ方と、調べていないこと
 
@@ -3857,6 +3958,8 @@ main のコミット `cbccc81`（#116 まで。コードは #115 の `68b3519` �
 | I-46 金沢の見た目（K74、K75） | 完了（2026-11-16） | #109、#111 |
 | I-47 ランキングの季節別とタグ別（K76） | 完了（2026-12-04）。本番の Supabase に `ranking_by_season` を反映済み（下の表） | #114、#115 |
 | I-48 PC の空いた場所（K77） | 未着手（v26 の取り込み後） | — |
+| I-49 お店の申請コード（K78） | 未着手（v28 の取り込み後） | — |
+| I-50 ゲスト（K79） | 未着手（v28 の取り込み後） | — |
 
 #### 機能と確認の状況
 
@@ -3945,7 +4048,7 @@ I-21 で Claude が確認できる範囲を確認し、その後スマホの実�
 | IT-04 | コピー | 他人のプランの詳細 → コピーして編集 → タイトル入力 → 公開 | タイトルと写真は引き継がれず、ブロックとタグは引き継がれる。「〇〇さんのプランをもとに作成」が表示される |
 | IT-05 | いいね | 他人のプランにいいね → マイページのいいねしたプラン → 取り消し | 数が増減し、一覧に出入りする。ランキングに反映される。自分のプランにはいいねできない |
 | IT-06 | 非公開と削除 | 自分の公開中のプランを非公開 → 検索とランキングを確認 → 削除 | 非公開にすると他の利用者の検索・ランキングから消える。削除すると詳細URLが「見つかりません」になる |
-| IT-07 | ログイン必須 | ログアウトした状態で、プラン詳細のURLを直接開く → ログイン | S-12 に移り、ログイン後にそのプラン詳細が開く。ログイン済みで `/login` を開くとホームに移る |
+| IT-07 | ログインの要る画面（v28 で変更） | ログアウトした状態で、マイページと下書きのプランの編集URLを直接開く → ログイン | S-12 に移り、ログイン後にその画面が開く。ログイン済みで `/login` を開くとホームに移る |
 | IT-08 | 権限 | 別の利用者でログインし、他人の下書きの詳細URLと編集URLを直接開く | どちらも「見つかりません」または「編集できません」になる |
 | IT-09 | バスの経路 | プランの移動手段ブロックをバスにして保存 → 詳細画面で経路を見る | Googleマップがその1区間を公共交通機関で開き、経路と時間が表示される |
 | IT-10 | 地図からリストへ（v11） | 地図 → 「定番以外だけ」→ 写真のピンを押す → リストに追加（新しいリスト）→ リストを開く | 定番以外のピンだけになる。リストにスポットが入る。同じスポットをもう一度入れると「リストに入っています」 |
@@ -3955,9 +4058,10 @@ I-21 で Claude が確認できる範囲を確認し、その後スマホの実�
 | IT-14 | 全体のナビ（v11） | 公開したプラン（12スポット）→ 全体のナビ → 区間を開く（バスの区間を含む）→ 全体を1本で開く（徒歩）→ 現在地から | 区間ごとに正しい出発地・目的地・手段で開く。全体は2本の URL に分かれ、Googleマップのアプリで経由地どおりに開く |
 | IT-15 | スポットの投稿（v11） | スポット詳細 → ここに投稿 → 写真2枚・ひとこと → 投稿 → 地図を見る → 編集 → 削除 | 投稿がスポット詳細に出て、地図のピンがその写真になる。別の利用者からも見える。保存された写真に撮影場所の情報がない。削除すると消える |
 | IT-16 | プランの共有（v11） | 自分の下書きのプランの共有リンクを作る → ログアウトした別のブラウザで開く → 共有を止める → もう一度開く | ログインしなくてもプランと経路順の地図、全体のナビが見られる。いいね・コピーはできない。止めると「このプランは共有されていません」 |
-| IT-17 | お店の申請と審査（v11） | 一般の利用者で金沢工業大学として申請（キャンペーンつき）→ 管理者で却下（理由）→ 申請し直し → 承認 → お店の管理を開く | 却下の理由がマイページに出る。承認するとお店になり、キャンペーンが公開され、地図のピン、S-07、プランのスポットブロックに「キャンペーン中」が出る |
+| IT-17 | お店の申請と審査（v11、v28 で変更） | 管理者で金沢工業大学の申請コードを発行 → 一般の利用者で違うコードを入れる → 正しいコードで申請（キャンペーンつき）→ 別の利用者で同じコードを入れる → 管理者で却下（理由）→ 申請し直し → 承認 → お店の管理を開く | 違うコードでは先へ進めない。正しいコードではスポットが決まった状態で申請できる。使ったコードは別の人には使えない。申請し直しではコードを聞かれない。却下の理由がマイページに出る。承認するとお店になり、キャンペーンが公開され、地図のピン、S-07、プランのスポットブロックに「キャンペーン中」が出る。データベースの shop_invites に元のコードが残っていない |
 | IT-18 | 位置の確認と特典（v11） | 別の利用者でお店のスポットの投稿画面 → 現在地で確かめる（お店の近く）→ 投稿 → 特典の画面 → 使用済みにする → もう一度投稿する。お店から離れた場所でも確かめる | 近いとキャンペーンの説明つきの投稿画面になり、投稿すると特典の画面が出て使用済みにできる。2回目は特典が出ない。投稿に「キャンペーン参加」のラベル。離れていると対象外と距離が出て、ふつうの投稿になる。翌日には特典が期限切れになる |
 | IT-19 | 権限（v11） | 一般の利用者で他人のリストの URL、S-20、S-21 を開く。お店で自分のお店のスポットに投稿する。データベースに直接 role を変える要求を送る | どれも見られない・できない。role は変わらない |
+| IT-21 | ゲスト（v28） | ログアウトした状態で、ホーム → 地図 → ピン → スポット詳細 → 探す → プラン詳細 → ランキング → 全体のナビを開く。プラン詳細でいいねを押す → 「ログイン・登録」→ ログイン。S-16 で場所を探す。データベースに `anon` のキーで lists と likes を読む要求を直接送る | ログインせずにどれも見られ、いいねの数と作成者の表示名が出る。いいねを押すと確認ダイアログが出て、ログイン後に同じプラン詳細に戻る（いいねはまだ付いていない）。ゲストには「OpenStreetMap で探す」の代わりにログインの案内が出る。lists と likes は読めない |
 | IT-20 | レスポンシブ（v11） | 主な画面（S-01、S-04、S-06、S-07、S-13、S-17、S-11）を幅375px、768px、1280px で開く。S-06 で並べ替える | どの幅でも崩れない。PC では左のメニューになり、S-06 でブロックと地図が左右に並び、並べ替えるとすぐ地図が変わる |
 
 ## 15. 非機能要件
@@ -4008,7 +4112,7 @@ K63 の回答で、v11 の検討事項はすべて決まった。画面、機能
 
 ### 16.1 未確定の検討事項
 
-なし（2026-11-06 時点）。
+なし（2026-12-04 時点。K78・K79 は同じ日に推奨案で決まり、17章に移した）。
 
 ### 16.2 動作確認が必要なもの
 
@@ -4070,7 +4174,7 @@ K63 の回答で、v11 の検討事項はすべて決まった。画面、機能
 | K21 | 出典表示 | ホームの一番下に表示する |
 | K22 | 下部タブ | 探す・作る・ランキング・マイページの4つ。ホーム、作成画面、ログイン画面では出さない |
 | K23 | ロゴ | 画像ができるまで文字の仮ロゴ（`Logo` 部品）。画像はPMが用意し、部品の中身だけ差し替える |
-| K24 | ログイン | サイトはログイン必須。未ログインならどの画面からでも S-12 へ。ホーム右上のアイコンからマイページへ |
+| K24 | ログイン | サイトはログイン必須。未ログインならどの画面からでも S-12 へ。ホーム右上のアイコンからマイページへ。（v28 の K79 で取り消し。ログインしなくても見る・探す機能は使える） |
 | K25 | 人によるコードの確認 | プルリクエストを作った人以外の1人が確認してから取り込む。プルリクエストの作成と取り込みは別の人が行う（12.3） |
 | K26 | マイページの見た目 | 雪の茶屋街の見た目にする（6.4 S-11、7.7）。色・影・ぼかし・明朝は 7.2 の変数で持ち、S-11 の中だけで使う。飾りは Snowflake（7.3）。あわせて、Windows でも読みやすいよう書体の指定の順番を変える（7.2） |
 | K27 | ログイン・登録画面の見た目 | S-11 と同じ雪の茶屋街の見た目にする（6.4 S-12、7.7）。背景の `SnowScene` を共通部品にする（7.6）。ログイン・登録のあいだにお抹茶を点てる絵を出す。すりガラスの上の入力の誤りの色 `--color-snow-danger` と、お茶の絵（大樋焼の茶碗、金箔）の色を追加する（7.2）。パスワードを見せるボタン、Enter で次の欄へ進むなど、入力の手触りを整える（6.4 S-12、7.3、7.7）。ログイン中のお茶の絵は、タップなどでスキップできるようにする（6.4 S-12、7.7） |
@@ -4147,6 +4251,8 @@ K63 の回答で、v11 の検討事項はすべて決まった。画面、機能
 | K75 | 飾りの絵と動き | 2026-11-16 に PM が決定。細部まで作り込み、飾りの絵（和紙の地、金箔、七宝つなぎ、雪吊り）と動きを足す（7.11）。生成AIがコードで描いた絵を使ってよい（7.1。生成AIで作った画像を載せない決まりを、PM の判断でゆるめた。授業の生成AI利用のガイドラインとの関係は、PM が教員に確認する）。線のアイコンと機能は変えない。S-01 に「旅ノートの使い方」を足し、S-11 の「プランを作る」は1つだけ出す |
 | K76 | ランキングを増やす | 2026-12-04 に UI 担当が提案し、同日に PM が決定（#114 を取り込み、季節別も残すと判断）。S-10 に季節別（春夏秋冬に付いたいいね）とタグ別を足し、札から1つを選ぶ形にする。件数は20件ずつ、「もっと見る」で100件まで（BR-11、6.4 S-10）。季節のために Supabase の関数 `ranking_by_season` を足す（10.4.1）ので、DB の担当にも知らせる |
 | K77 | PC の空いた場所を減らす | 2026-12-04 に UI 担当が提案し、同日に PM が決定（#116 を取り込み）。S-02 にいいねの多いプランを3つ出し、PC では「この条件で探す」をタグのすぐ下に置く。S-05 を 7.8 のとおり PC で2列にする |
+| K78 | お店の申請 | 2026-12-04 に PM が決定（中間発表の意見から。推奨案 A）。お店でない人が申請できないように、管理者が発行する申請コードがないと申請できなくする。お店は金沢市の窓口（管理者）に連絡し、管理者が確かな経路でお店だと確かめてからコードを渡す。コードはスポットに結び付き、30日で切れ、1回だけ使える。コードで申請したあとも管理者の承認は残す（BR-26、6.4 S-19・S-21、9.2 shop_invites）。見送った案：お店の近くでの申請（近くの誰でもできる）、電話で確かめるだけ（無駄な申請は届く）、書類の添付（負担が大きい） |
+| K79 | ログインしなくても見る（ゲスト） | 2026-12-04 に PM が決定（中間発表の意見から。推奨案 A）。K24 を取り消す。見る・探す機能（ホーム、探す、プラン詳細、ランキング、地図、スポット詳細、全体のナビ）はログインなしで使える。いいね、コピー、作成、リスト、投稿などはログインが必要で、押すと確認ダイアログから S-12 へ移り、ログイン後に元の画面に戻る（押した操作は自動で行わない）。OpenStreetMap の検索はログインしてからだけ。データベースは `anon` に読むことだけを許し、誰がいいねしたか、リスト、申請などは読ませない（3章、BR-14、BR-19、9.4、11.3、11.5）。見送った案：仮のアカウントで全部使える（仮のアカウントといたずらが増える）、いまのまま |
 
 ## 18. 変更履歴
 
@@ -4185,6 +4291,7 @@ K63 の回答で、v11 の検討事項はすべて決まった。画面、機能
 | 2026-12-04 | v25。K76 を提案。ランキングに季節別とタグ別を足し、100件まで出す（4.1 F-23、BR-11、6.4 S-10、10.3、10.4.1、11.5、13.2 に I-47）。あわせて、古い記述を今に合わせた（13.3 の I-44〜I-46 と K71 を完了に、7.2 の `--color-danger`、7.3 の写真の切り替えのアイコン、7.10 の PC の場所） |
 | 2026-12-04 | v26。K77 を提案。PC の空いた場所を減らす（6.4 S-02 に人気のプラン、7.8 に S-02、S-05 の2列を実装に合わせた）。I-48 を追加（13.2、13.3） |
 | 2026-12-04 | v27。今の状態に合わせた。13.3 を 2026-12-04 時点に書き直した（I-47 を完了に、本番のコミットとテストの件数、`ranking_by_season` の本番への反映）。17章の K76、K77 を決定に |
+| 2026-12-04 | v28。中間発表（ポスターセッション）でもらった意見から K78・K79 を検討事項にし、同じ日に PM が推奨案で決めた。K78：お店の申請に、管理者が発行する申請コードを必須にする（3章、BR-26、6.3、6.4 S-11・S-16・S-19・S-21、9.1、9.2 に shop_invites と shop_invite_failures、9.4、10.2、10.3、10.9、IT-17）。K79：ログインしなくても見る・探す機能を使えるようにし、K24 を取り消す（1.3、3章、BR-14、BR-19、BR-30、6.1〜6.5、7.6 に `useRequireLogin`、7.10、9.4、10.3、11.3、11.5、IT-07、IT-21）。13.2 に I-49・I-50・P-18 |
 
 ## 19. 今後の検討・追加事項
 
