@@ -13,3 +13,85 @@
   color: var(--color-text-sub);
   font-size: var(--font-size-sm);
 }
+
+/* （v26、I-48）タグと人気のプラン */
+.columns,
+.picker,
+.popular {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.popular {
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.popularHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.popularTitle {
+  font-size: var(--font-size-lg);
+}
+
+.popularMore {
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.popularList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* スマホ・タブレットは、ボタンを下に固定する */
+.inlineSearch {
+  display: none;
+}
+
+.phoneSearch {
+  display: contents;
+}
+
+/* タブレット：人気のプランは2列 */
+@media (min-width: 768px) {
+  .popularList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .popularList > li {
+    display: grid;
+  }
+}
+
+/* PC：タグとボタンのすぐ下に、人気のプランを横に3つ */
+@media (min-width: 1024px) {
+  .main {
+    width: 100%;
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .popularList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .inlineSearch {
+    display: block;
+    max-width: 400px;
+  }
+
+  .phoneSearch {
+    display: none;
+  }
+}

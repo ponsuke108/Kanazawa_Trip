@@ -118,15 +118,16 @@ function SpotDetailView({ spot }: { spot: SpotDetail }) {
   const Ticket = ShopIcons.campaign;
   const [listOpen, setListOpen] = useState(false);
 
+  // （v26、I-48）PC は左に情報と投稿・プラン、右に地図・キャンペーン・ボタン（7.8）。
+  // スマホ・タブレットは今までと同じ順（種類 → 地図 → 写真と説明 → キャンペーン → ボタン → 投稿 → プラン）
   return (
-    <>
-      {!spot.isActive && (
-        <p className={styles.inactive} role="note">
-          {UiMessages.spotInactive}
-        </p>
-      )}
-
-      <section className={styles.info} aria-label="スポットの情報">
+    <div className={styles.view}>
+      <div className={styles.head}>
+        {!spot.isActive && (
+          <p className={styles.inactive} role="note">
+            {UiMessages.spotInactive}
+          </p>
+        )}
         <div className={styles.labels}>
           <span className={styles.label}>{SpotTypeLabels[spot.spotType]}</span>
           {isDemoSpot(spot.id) && <span className={styles.label}>デモ</span>}
@@ -137,14 +138,9 @@ function SpotDetailView({ spot }: { spot: SpotDetail }) {
             </span>
           )}
         </div>
-        {/* 押すと地図（S-13）でこのスポットを選んだ状態で開く */}
-        <Link
-          to={`/map?spot=${spot.id}`}
-          className={styles.mapLink}
-          aria-label={`${spot.name}を地図で見る`}
-        >
-          <LazyMapView spots={[spot]} interactive={false} fitToSpots height={MAP_HEIGHT} />
-        </Link>
+      </div>
+
+      <section className={styles.info} aria-label="スポットの情報">
         {/* （K65）出典つきの写真を出しているときは、写真と作者を見せる */}
         {spotPhotoCredit(spot) && spot.latestImageUrl && (
           <figure className={styles.photoFigure}>
@@ -164,44 +160,56 @@ function SpotDetailView({ spot }: { spot: SpotDetail }) {
         {spot.area && <p className={styles.sub}>エリア：{spot.area}</p>}
       </section>
 
-      {/* （v11）キャンペーン中なら、そのキャンペーン（K47、BR-27、BR-28） */}
-      {spot.campaign && (
-        <CampaignPanel campaign={spot.campaign}>
-          <p className={styles.campaignNote}>{UiMessages.campaignHowTo}</p>
-        </CampaignPanel>
-      )}
+      <div className={styles.aside}>
+        {/* 押すと地図（S-13）でこのスポットを選んだ状態で開く */}
+        <Link
+          to={`/map?spot=${spot.id}`}
+          className={styles.mapLink}
+          aria-label={`${spot.name}を地図で見る`}
+        >
+          <LazyMapView spots={[spot]} interactive={false} fitToSpots height={MAP_HEIGHT} />
+        </Link>
 
-      <div className={styles.actions}>
-        <Button
-          variant="secondary"
-          icon={ListIcons.add}
-          fullWidth
-          disabled={!spot.isActive}
-          onClick={() => setListOpen(true)}
-        >
-          リストに追加
-        </Button>
-        <Button
-          icon={PostIcon}
-          fullWidth
-          disabled={!spot.isActive}
-          onClick={() => navigate(`/posts/new?spot=${spot.id}`)}
-        >
-          ここに投稿
-        </Button>
+        {/* （v11）キャンペーン中なら、そのキャンペーン（K47、BR-27、BR-28） */}
+        {spot.campaign && (
+          <CampaignPanel campaign={spot.campaign}>
+            <p className={styles.campaignNote}>{UiMessages.campaignHowTo}</p>
+          </CampaignPanel>
+        )}
+
+        <div className={styles.actions}>
+          <Button
+            variant="secondary"
+            icon={ListIcons.add}
+            fullWidth
+            disabled={!spot.isActive}
+            onClick={() => setListOpen(true)}
+          >
+            リストに追加
+          </Button>
+          <Button
+            icon={PostIcon}
+            fullWidth
+            disabled={!spot.isActive}
+            onClick={() => navigate(`/posts/new?spot=${spot.id}`)}
+          >
+            ここに投稿
+          </Button>
+        </div>
       </div>
 
-      <SpotPosts spotId={spot.id} />
-      <SpotPlans spotId={spot.id} />
-
-      {/* 利用者のスポットは OpenStreetMap の場所の情報を使っている（BR-19） */}
-      {spot.source === 'user' && <MapAttribution />}
+      <div className={styles.feeds}>
+        <SpotPosts spotId={spot.id} />
+        <SpotPlans spotId={spot.id} />
+        {/* 利用者のスポットは OpenStreetMap の場所の情報を使っている（BR-19） */}
+        {spot.source === 'user' && <MapAttribution />}
+      </div>
       <AddToListSheet
         spot={{ kind: 'spot', spot }}
         open={listOpen}
         onClose={() => setListOpen(false)}
       />
-    </>
+    </div>
   );
 }
 
