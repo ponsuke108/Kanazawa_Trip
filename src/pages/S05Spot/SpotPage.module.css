@@ -92,12 +92,98 @@
   gap: var(--space-3);
 }
 
-/* PC：いまは中央に幅720pxの列。右に地図とキャンペーンを並べる形（7.8）は I-37 で合わせる */
+/* （v26、I-48）並べ方。スマホ・タブレットは縦に1列で、種類 → 地図 → 写真と説明 → キャンペーン → ボタン →
+   投稿 → プラン の順（右の列の中身を列の中に並べ直す） */
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.aside {
+  display: contents;
+}
+
+.head {
+  order: 0;
+}
+
+.mapLink {
+  order: 1;
+}
+
+.info {
+  order: 2;
+}
+
+.view > .aside > :not(.mapLink) {
+  order: 3;
+}
+
+.feeds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  order: 4;
+}
+
+/* PC：左に情報と投稿・プラン、右（幅400px）に地図・キャンペーン・ボタンを上に固定（7.8） */
 @media (min-width: 1024px) {
   .main {
     width: 100%;
-    max-width: 720px;
+    max-width: var(--content-max);
     margin: 0 auto;
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .view {
+    display: grid;
+    grid-template-areas:
+      'head aside'
+      'info aside'
+      'feeds aside';
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    column-gap: var(--space-6);
+    row-gap: var(--space-4);
+    align-items: start;
+  }
+
+  .head {
+    grid-area: head;
+  }
+
+  .info {
+    grid-area: info;
+  }
+
+  .feeds {
+    grid-area: feeds;
+  }
+
+  .aside {
+    position: sticky;
+    top: calc(var(--site-header-height) + var(--header-height) + var(--space-4));
+    display: flex;
+    flex-direction: column;
+    grid-area: aside;
+    gap: var(--space-3);
+  }
+
+  /* 左の列は広いので、プランのカードは2列 */
+  .planList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .planList > li {
+    display: grid;
   }
 }
 
