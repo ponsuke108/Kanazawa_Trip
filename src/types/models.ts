@@ -240,11 +240,24 @@ export type ShopApplication = {
   reviewedAt: string | null;
 };
 
+// （v28、K78）スポットは申請コードから決まるので送らない。申請し直しのときは inviteCode が null（BR-26）
 export type ApplicationInput = Omit<
   ShopApplication,
   'id' | 'spot' | 'status' | 'rejectReason' | 'createdAt' | 'reviewedAt'
 > & {
-  spotId: number;
+  inviteCode: string | null;
+};
+
+// （v28、K78）申請コードの一覧（S-21）。コードそのものは持たない
+export type ShopInviteStatus = 'unused' | 'used' | 'expired' | 'revoked';
+
+export type ShopInvite = {
+  id: string;
+  spot: { id: number; name: string };
+  createdAt: string;
+  expiresAt: string;
+  status: ShopInviteStatus;
+  usedByName: string | null; // 使用済みのとき、申請した人の表示名
 };
 
 export type ShopDetail = {

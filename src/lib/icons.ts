@@ -40,6 +40,7 @@ import {
   Landmark,
   Leaf,
   ListPlus,
+  KeyRound,
   LoaderCircle,
   LocateFixed,
   LogIn,
@@ -193,6 +194,7 @@ export const ShopIcons = {
   admin: ShieldCheck,
   campaign: Ticket,
   approve: Check,
+  invite: KeyRound, // （v28、K78）申請コード
 } satisfies Record<string, LucideIcon>;
 
 // （v11）スポットの投稿（要件定義書 7.3）。ここに投稿・投稿なし

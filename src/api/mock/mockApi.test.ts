@@ -320,8 +320,11 @@ describe('モックのお店とキャンペーン（9.7）', () => {
   });
 
   it('申請 → 管理者の承認でお店とキャンペーンができ、操作が記録される（BR-26、BR-29）', async () => {
+    mockApi.signInAs('mock-user-hanako');
+    const { code } = await mockApi.issueShopInvite(1);
+    mockApi.signInAsTaro();
     const { id } = await mockApi.submitApplication({
-      spotId: 1,
+      inviteCode: code,
       shopName: '確認の店',
       introduction: '',
       contactName: '太郎',
@@ -340,7 +343,7 @@ describe('モックのお店とキャンペーン（9.7）', () => {
     });
     await expect(
       mockApi.submitApplication({
-        spotId: 2,
+        inviteCode: null,
         shopName: '2つ目',
         introduction: '',
         contactName: 'x',
@@ -359,6 +362,7 @@ describe('モックのお店とキャンペーン（9.7）', () => {
     await mockApi.setShopStatus('mock-shop-1', 'suspended', '確認');
     expect((await mockApi.getSpot(100002))?.hasActiveCampaign).toBe(false);
     expect(mockApi.adminActionsForTest().map((a) => a.action)).toEqual([
+      'issue_invite',
       'approve_application',
       'suspend_shop',
     ]);
@@ -366,6 +370,84 @@ describe('モックのお店とキャンペーン（9.7）', () => {
     mockApi.signInAsTaro();
     expect((await mockApi.getCurrentUser())?.role).toBe('official');
     expect((await mockApi.getMyShop())?.campaign?.title).toBe('題名');
+  });
+
+  // （v28、K78）申請コード
+  const applyInput = {
+    shopName: '確認の店',
+    introduction: '',
+    contactName: '太郎',
+    contactEmail: 'taro@example.com',
+    contactPhone: '076-000-0000',
+    campaignDraft: null,
+  };
+
+  it('申請コード：形式と期限、発行し直すと前のコードは使えない（BR-26）', async () => {
+    mockApi.signInAs('mock-user-hanako');
+    const first = await mockApi.issueShopInvite(1);
+    expect(first.code).toMatch(/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/);
+    const days = (Date.parse(first.expiresAt) - Date.now()) / (24 * 60 * 60 * 1000);
+    expect(Math.round(days)).toBe(30);
+    const second = await mockApi.issueShopInvite(1);
+    const list = await mockApi.getShopInvites();
+    expect(list.filter((i) => i.spot.id === 1).map((i) => i.status)).toEqual(['unused', 'revoked']);
+    // お店があるスポットには発行できない
+    await expect(mockApi.issueShopInvite(100002)).rejects.toMatchObject({
+      code: 'LIMIT_REACHED',
+    });
+
+    mockApi.signInAsTaro();
+    await expect(mockApi.checkShopInvite(first.code)).rejects.toMatchObject({
+      code: 'INVITE_INVALID',
+    });
+    // 小文字やハイフンが入っても通る。確かめただけでは使ったことにならない
+    const lower = `${second.code.slice(0, 4)}-${second.code.slice(4)}`.toLowerCase();
+    await expect(mockApi.checkShopInvite(lower)).resolves.toMatchObject({ spotId: 1 });
+    await expect(mockApi.checkShopInvite(second.code)).resolves.toMatchObject({ spotId: 1 });
+  });
+
+  it('申請コード：使うと使用済みになり、ほかの人は使えない。申請し直しはコードが要らない', async () => {
+    await expect(
+      mockApi.submitApplication({ ...applyInput, inviteCode: 'WRONG234' }),
+    ).rejects.toMatchObject({ code: 'INVITE_INVALID' });
+    const { id } = await mockApi.submitApplication({ ...applyInput, inviteCode: 'kanazawa' });
+    expect((await mockApi.getMyApplication())?.spot.id).toBe(13);
+
+    mockApi.signInAs('mock-user-hanako');
+    expect((await mockApi.getShopInvites())[0]).toMatchObject({
+      status: 'used',
+      usedByName: 'テスト太郎',
+    });
+    await expect(mockApi.revokeShopInvite('mock-invite-1')).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    await mockApi.reviewApplication({ id, approve: false, reason: '確認' });
+
+    mockApi.signInAsTaro();
+    await expect(
+      mockApi.submitApplication({ ...applyInput, inviteCode: null }),
+    ).resolves.toMatchObject({ id: expect.any(String) });
+    expect((await mockApi.getMyApplication())?.spot.id).toBe(13);
+  });
+
+  it('申請コード：1時間に10回間違えると、正しいコードでも止まる', async () => {
+    for (let n = 0; n < 10; n += 1) {
+      await expect(mockApi.checkShopInvite('WRONG234')).rejects.toMatchObject({
+        code: 'INVITE_INVALID',
+      });
+    }
+    await expect(mockApi.checkShopInvite('KANAZAWA')).rejects.toMatchObject({
+      code: 'TOO_MANY_ATTEMPTS',
+    });
+  });
+
+  it('申請コード：管理者だけが発行・取り消しでき、操作が記録される（BR-29）', async () => {
+    await expect(mockApi.issueShopInvite(1)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(mockApi.getShopInvites()).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    mockApi.signInAs('mock-user-hanako');
+    await mockApi.revokeShopInvite('mock-invite-1');
+    expect((await mockApi.getShopInvites())[0].status).toBe('revoked');
+    expect(mockApi.adminActionsForTest().map((a) => a.action)).toEqual(['revoke_invite']);
   });
 
   it('お店は自分のお店のスポットに投稿できない（BR-28）', async () => {

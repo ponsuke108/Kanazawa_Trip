@@ -115,3 +115,16 @@ a.rowSub {
   justify-content: flex-end;
   gap: var(--space-2);
 }
+
+/* （v28）発行した申請コード。読み間違えないように大きく、字の間を空ける */
+.inviteCode {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+  user-select: all;
+}

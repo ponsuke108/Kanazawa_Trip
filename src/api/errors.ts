@@ -15,6 +15,8 @@ export type ErrorCode =
   | 'PLACE_SEARCH_DISABLED' // （v11）場所の検索を止めている（BR-19）
   | 'PLACE_SEARCH_FAILED' // （v11）Nominatim の失敗、回数の制限（429）
   | 'CAMPAIGN_NOT_ELIGIBLE' // （v11）特典の対象でない（期限切れなど）
+  | 'INVITE_INVALID' // （v28）申請コードが違う・期限切れ・使用済み・取り消し済み
+  | 'TOO_MANY_ATTEMPTS' // （v28）申請コードを続けて間違えた
   | 'UNKNOWN';
 
 export class ApiError extends Error {
@@ -89,7 +91,10 @@ export function toApiError(e: unknown): ApiError {
       // （v11）10.2 の表
       key === 'LIMIT_REACHED' ||
       key === 'OUT_OF_AREA' ||
-      key === 'CAMPAIGN_NOT_ELIGIBLE'
+      key === 'CAMPAIGN_NOT_ELIGIBLE' ||
+      // （v28）
+      key === 'INVITE_INVALID' ||
+      key === 'TOO_MANY_ATTEMPTS'
     ) {
       return new ApiError(key, key);
     }

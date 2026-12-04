@@ -31,6 +31,7 @@ export const queryKeys = {
     application: (id: string) => ['admin', 'applications', id] as const,
     shops: ['admin', 'shops'] as const,
     posts: ['admin', 'posts'] as const,
+    invites: ['admin', 'invites'] as const, // （v28、K78）
   },
   reward: (rewardId: string) => ['shop', 'reward', rewardId] as const,
   plans: {

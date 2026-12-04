@@ -24,20 +24,23 @@ import { AdminMessages } from '@/constants/messages';
 import { formatDate } from '@/lib/format';
 import { errorMessage } from '@/lib/errorMessage';
 import { ActionIcons, ShopIcons, StateIcons } from '@/lib/icons';
+import { InvitesTab } from '@/pages/S21Admin/InvitesTab';
 import { ReasonDialog } from '@/pages/S21Admin/ReasonDialog';
 import type { ShopDetail, SpotPost } from '@/types/models';
 import styles from './AdminPage.module.css';
 
-type Tab = 'applications' | 'shops' | 'posts';
+type Tab = 'applications' | 'invites' | 'shops' | 'posts';
 
+// （v28、K78）「申請コード」を足して4択
 const TABS: Array<{ value: Tab; label: string }> = [
   { value: 'applications', label: '申請' },
+  { value: 'invites', label: '申請コード' },
   { value: 'shops', label: 'お店' },
   { value: 'posts', label: '投稿' },
 ];
 
 function toTab(v: string | null): Tab {
-  return v === 'shops' || v === 'posts' ? v : 'applications';
+  return v === 'invites' || v === 'shops' || v === 'posts' ? v : 'applications';
 }
 
 // S-21 管理者の画面（6.6、F-66、BR-29）。管理者だけ（RequireRole admin）。
@@ -64,6 +67,7 @@ export function AdminPage() {
           }
         />
         {tab === 'applications' && <ApplicationsTab />}
+        {tab === 'invites' && <InvitesTabWithRefresh />}
         {tab === 'shops' && <ShopsTab />}
         {tab === 'posts' && <PostsTab />}
       </main>
@@ -80,6 +84,11 @@ function useRefresh() {
         (queryKey) => queryClient.invalidateQueries({ queryKey }),
       ),
     );
+}
+
+function InvitesTabWithRefresh() {
+  const refresh = useRefresh();
+  return <InvitesTab onChanged={refresh} />;
 }
 
 const STATUS_LABELS = { pending: '審査中', approved: '承認', rejected: '却下' } as const;
