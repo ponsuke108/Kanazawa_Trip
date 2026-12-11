@@ -9,9 +9,9 @@ import { Ochaneko } from '@/constants/ochaneko';
 import { Button } from '@/components/common/Button';
 import { IconButton } from '@/components/common/IconButton';
 import { PageHeader } from '@/components/common/PageHeader';
-import { PhotoBand, PhotoBackdropCredit } from '@/components/common/PhotoBackdrop';
+import { PhotoBackdrop, PhotoBackdropCredit } from '@/components/common/PhotoBackdrop';
 import { GoldFlakes } from '@/components/common/GoldFlakes';
-import { LanternArt, MatchaBowlArt, MizuhikiArt, UmebachiArt } from '@/components/common/NorenArt';
+import { MizuhikiArt } from '@/components/common/MizuhikiArt';
 import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { TextField } from '@/components/common/TextField';
 import { useToast } from '@/components/common/useToast';
@@ -75,8 +75,8 @@ function nextOnEnter(next: FieldName) {
 // ひとことは「、」の後ろで2行に分ける
 const LEAD_LINES = UiMessages.homeLead.split(/(?<=、)/);
 
-// S-12 ログイン・登録（6.4、BR-05、BR-14）。（v29、K80）見た目は「のれん」（7.7、I-51）。
-// 上は茶屋街の写真に臙脂ののれんと提灯、下は和紙の地に入力の箱。さかいに青海波と、おちゃねこ
+// S-12 ログイン・登録（6.4、BR-05、BR-14）。（v32、K83）見た目は「旅のしおりの表紙」（7.7、7.11、I-54）。
+// 名所の写真の上に、臙脂の紐でさげたしおりを1枚。しおりは金の二重枠で、題字「旅ノート 金沢」と落款。おちゃねこが上のふちからのぞく
 export function LoginPage() {
   const [params, setParams] = useSearchParams();
   const mode: Mode = params.get('mode') === 'signup' ? 'signup' : 'login';
@@ -192,157 +192,133 @@ export function LoginPage() {
 
   return (
     <div className={styles.theme}>
+      <PhotoBackdrop />
       <AppLayout showTabBar={false} site={false} wide>
         {/* （v28、K79）戻るボタン（履歴で戻る。履歴がなければ S-01） */}
         <PageHeader title={title} />
         <main className={styles.main}>
-          {/* （v29、K80）上：写真の帯に、のれん棒からさげた3枚ののれんと、両わきの提灯 */}
-          <div className={styles.stage}>
-            <PhotoBand />
-            <GoldFlakes />
-            <div className={styles.stageInner}>
-              <p className={styles.srOnly}>旅ノート金沢</p>
-              <div className={styles.noren} aria-hidden="true">
-                <span className={styles.rod} />
-                <span className={styles.panel}>
-                  <UmebachiArt className={styles.crest} />
-                </span>
-                <span className={styles.panel}>
-                  <span className={styles.norenTitle}>旅ノート</span>
-                </span>
-                <span className={styles.panel}>
-                  <span className={styles.norenSub}>金沢</span>
-                  <span className={styles.seal}>旅</span>
-                </span>
-              </div>
-              <span className={`${styles.lantern} ${styles.lanternLeft}`} aria-hidden="true">
-                <LanternArt />
-                <span className={styles.lanternChar}>茶</span>
-              </span>
-              <span className={`${styles.lantern} ${styles.lanternRight}`} aria-hidden="true">
-                <LanternArt />
-                <span className={styles.lanternChar}>旅</span>
-              </span>
-              <p className={styles.lead}>
-                {LEAD_LINES.map((line) => (
-                  <span key={line}>{line}</span>
-                ))}
-              </p>
-            </div>
+          <GoldFlakes />
+          {/* しおりの上：左にひとこと、右におちゃねこ（名前と役割、吹き出し。K73）。猫はしおりのふちからのぞく */}
+          <div className={styles.top}>
+            <p className={styles.lead}>
+              {LEAD_LINES.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </p>
+            <figure className={styles.mascot}>
+              <p className={styles.bubble}>{Ochaneko.loginGreeting}</p>
+              <figcaption className={styles.mascotCaption}>
+                <span className={styles.mascotName}>{Ochaneko.name}</span>
+                <span className={styles.mascotRole}>{Ochaneko.role}</span>
+              </figcaption>
+              <MascotSprite />
+            </figure>
           </div>
-          {/* 下：和紙の地。さかいに青海波の帯、その上におちゃねこが座って話しかける（K73） */}
-          <div className={styles.ground}>
-            <span className={styles.wave} aria-hidden="true" />
-            <div className={styles.inner}>
-              <div className={styles.greet}>
-                <p className={styles.bubble}>{Ochaneko.loginGreeting}</p>
-                <figure className={styles.mascot}>
-                  <figcaption className={styles.mascotCaption}>
-                    <span className={styles.mascotName}>{Ochaneko.name}</span>
-                    <span className={styles.mascotRole}>{Ochaneko.role}</span>
-                  </figcaption>
-                  <span className={styles.mascotSeat}>
-                    <MascotSprite />
-                    <MatchaBowlArt className={styles.bowl} />
-                  </span>
-                </figure>
-              </div>
-              {/* 入力は白い紙の箱。四隅に金の角飾り。共通部品はそのまま使い、色だけ箱の中で変える（7.7） */}
+          {/* しおり：金の二重枠に、臙脂の紐と房、紐を通す穴、角の金の三角、右下に落款。
+              共通部品はそのまま使い、色だけしおりの中で変える（7.7） */}
+          <div
+            ref={cardRef}
+            className={`${styles.card} ${failed === 0 ? '' : failed % 2 === 0 ? styles.shakeA : styles.shakeB}`}
+          >
+            <span className={styles.cord} aria-hidden="true">
+              <span className={styles.knot} />
+              <span className={styles.tassel} />
+            </span>
+            <span className={styles.hole} aria-hidden="true" />
+            <div className={styles.cover}>
+              <p className={styles.coverTitle}>旅ノート 金沢</p>
+              <p className={styles.coverSub}>旅のしおり</p>
+            </div>
+            <SegmentedControl
+              options={MODES}
+              value={mode}
+              onChange={changeMode}
+              label="ログインか新規登録か"
+            />
+            {/* 切り替えても入力欄は出し直さない。入力した内容とカーソルを残し、表示名の欄だけを開閉する */}
+            <form className={styles.form} onSubmit={submit} noValidate>
               <div
-                ref={cardRef}
-                className={`${styles.card} ${failed === 0 ? '' : failed % 2 === 0 ? styles.shakeA : styles.shakeB}`}
+                className={`${styles.nameSlot} ${mode === 'signup' ? styles.nameOpen : ''}`}
+                inert={mode !== 'signup'}
               >
-                <SegmentedControl
-                  options={MODES}
-                  value={mode}
-                  onChange={changeMode}
-                  label="ログインか新規登録か"
-                />
-                {/* 切り替えても入力欄は出し直さない。入力した内容とカーソルを残し、表示名の欄だけを開閉する */}
-                <form className={styles.form} onSubmit={submit} noValidate>
-                  <div
-                    className={`${styles.nameSlot} ${mode === 'signup' ? styles.nameOpen : ''}`}
-                    inert={mode !== 'signup'}
-                  >
-                    <div className={styles.nameInner}>
-                      <TextField
-                        label="表示名"
-                        value={displayName}
-                        onChange={(e) => edit('displayName', setDisplayName)(e.target.value)}
-                        error={errors.displayName}
-                        hint="20文字以内。プランに「〇〇さんのプラン」と表示されます"
-                        autoComplete="nickname"
-                        maxLength={40}
-                        name="displayName"
-                        enterKeyHint="next"
-                        onKeyDown={nextOnEnter('email')}
-                      />
-                    </div>
-                  </div>
+                <div className={styles.nameInner}>
                   <TextField
-                    label="メールアドレス"
-                    type="email"
-                    inputMode="email"
-                    value={email}
-                    onChange={(e) => edit('email', setEmail)(e.target.value)}
-                    error={errors.email}
-                    autoComplete="email"
-                    name="email"
+                    label="表示名"
+                    value={displayName}
+                    onChange={(e) => edit('displayName', setDisplayName)(e.target.value)}
+                    error={errors.displayName}
+                    hint="20文字以内。プランに「〇〇さんのプラン」と表示されます"
+                    autoComplete="nickname"
+                    maxLength={40}
+                    name="displayName"
                     enterKeyHint="next"
-                    onKeyDown={nextOnEnter('password')}
+                    onKeyDown={nextOnEnter('email')}
                   />
-                  {/* パスワードは、右端の目のボタンで見せる・隠すを切り替えられる */}
-                  <div className={styles.password}>
-                    <TextField
-                      label="パスワード"
-                      type={showPassword ? 'text' : 'password'}
-                      value={password}
-                      onChange={(e) => edit('password', setPassword)(e.target.value)}
-                      error={errors.password}
-                      hint={mode === 'signup' ? '8文字以上' : undefined}
-                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                      name="password"
-                      enterKeyHint="go"
-                      autoCapitalize="off"
-                      spellCheck={false}
-                    />
-                    <IconButton
-                      icon={showPassword ? ActionIcons.hidePassword : ActionIcons.showPassword}
-                      label="パスワードを表示する"
-                      aria-pressed={showPassword}
-                      className={styles.reveal}
-                      onClick={() => setShowPassword((v) => !v)}
-                    />
-                  </div>
-                  {formError && (
-                    <p className={styles.formError} role="alert">
-                      {formError}
-                    </p>
-                  )}
-                  <Button
-                    type="submit"
-                    fullWidth
-                    loading={submitting}
-                    icon={mode === 'login' ? ActionIcons.login : ActionIcons.signup}
-                  >
-                    {mode === 'login' ? 'ログイン' : '登録する'}
-                  </Button>
-                </form>
+                </div>
               </div>
-              <MizuhikiArt className={styles.knot} />
-              <p className={styles.notice}>{AuthMessages.forgotPassword}</p>
-              {/* （v28、K79）ログインせずに見る：redirect がゲストの使える画面ならそこへ、そうでなければ S-01 */}
-              <p className={styles.guest}>
-                <Link to={guestRedirect(params.get('redirect'))} className={styles.guestLink}>
-                  {GuestMessages.browseWithoutLogin}
-                  <Forward size={18} aria-hidden="true" />
-                </Link>
-              </p>
-              <div className={styles.credit}>
-                <PhotoBackdropCredit />
+              <TextField
+                label="メールアドレス"
+                type="email"
+                inputMode="email"
+                value={email}
+                onChange={(e) => edit('email', setEmail)(e.target.value)}
+                error={errors.email}
+                autoComplete="email"
+                name="email"
+                enterKeyHint="next"
+                onKeyDown={nextOnEnter('password')}
+              />
+              {/* パスワードは、右端の目のボタンで見せる・隠すを切り替えられる */}
+              <div className={styles.password}>
+                <TextField
+                  label="パスワード"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => edit('password', setPassword)(e.target.value)}
+                  error={errors.password}
+                  hint={mode === 'signup' ? '8文字以上' : undefined}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  name="password"
+                  enterKeyHint="go"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                />
+                <IconButton
+                  icon={showPassword ? ActionIcons.hidePassword : ActionIcons.showPassword}
+                  label="パスワードを表示する"
+                  aria-pressed={showPassword}
+                  className={styles.reveal}
+                  onClick={() => setShowPassword((v) => !v)}
+                />
               </div>
-            </div>
+              {formError && (
+                <p className={styles.formError} role="alert">
+                  {formError}
+                </p>
+              )}
+              <Button
+                type="submit"
+                fullWidth
+                loading={submitting}
+                icon={mode === 'login' ? ActionIcons.login : ActionIcons.signup}
+              >
+                {mode === 'login' ? 'ログイン' : '登録する'}
+              </Button>
+            </form>
+            <MizuhikiArt className={styles.mizuhiki} />
+            <p className={styles.notice}>{AuthMessages.forgotPassword}</p>
+            {/* （v28、K79）ログインせずに見る：redirect がゲストの使える画面ならそこへ、そうでなければ S-01 */}
+            <p className={styles.guest}>
+              <Link to={guestRedirect(params.get('redirect'))} className={styles.guestLink}>
+                {GuestMessages.browseWithoutLogin}
+                <Forward size={18} aria-hidden="true" />
+              </Link>
+            </p>
+            <span className={styles.seal} aria-hidden="true">
+              金
+            </span>
           </div>
+          <PhotoBackdropCredit />
         </main>
         {tea && <TeaScene state={tea} onSkip={skipTea} />}
       </AppLayout>
