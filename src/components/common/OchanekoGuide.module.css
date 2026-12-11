@@ -25,6 +25,19 @@
   );
 }
 
+/* （v34、K85）右下を選んだとき：右に寄せ、吹き出しのしっぽも右へ */
+.guide.right,
+.restore.right {
+  right: var(--space-3);
+  left: auto;
+  align-items: flex-end;
+}
+
+.right .bubble::after {
+  right: var(--space-6);
+  left: auto;
+}
+
 .guide {
   display: flex;
   flex-direction: column;
@@ -421,36 +434,8 @@
     --mascot-size: calc(var(--space-6) * 3);
   }
 
-  /* PC は左下があいているので、半透明にせず、猫のどこを押しても話しかけられる。札にも文字を出す */
-  .cat,
-  .restore {
-    opacity: 1;
-  }
-
-  .nameplate {
-    background: var(--color-surface);
-  }
-
-  .guide .cat {
-    pointer-events: auto;
-  }
-
-  .cat::before {
-    content: none;
-  }
-
-  .restore {
-    width: auto;
-    padding: 0 var(--space-3) 0 var(--space-1);
-  }
-
-  .restoreLabel {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-  }
+  /* （v34、K85）v23 で左のメニューがなくなり、PC でも左下に中身があるので、PC も半透明のままにする。
+     しまったときの札も、猫の顔だけの丸のまま */
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,10 @@
 /* （v31、K82）おちゃねこを出す・出さないの切り替え（7.10） */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 .switch {
   display: flex;
   align-items: center;
@@ -14,6 +20,10 @@
 }
 
 .onBrand {
+  align-items: flex-start;
+}
+
+.onBrand .switch {
   width: auto;
   border-color: color-mix(in srgb, var(--color-on-brand) 35%, transparent);
   background: transparent;
@@ -79,7 +89,7 @@
   background: var(--color-primary);
 }
 
-.onBrand[aria-checked='true'] .track {
+.onBrand .switch[aria-checked='true'] .track {
   background: var(--color-accent);
 }
 
@@ -92,8 +102,51 @@
   outline-offset: 2px;
 }
 
-.onBrand:focus-visible {
+.onBrand .switch:focus-visible,
+.onBrand .side:focus-visible {
   outline-color: var(--color-on-brand);
+}
+
+/* （v34、K85）出す場所：左下・右下の2つのボタン。選んでいる方は藍の地 */
+.sides {
+  display: flex;
+  gap: var(--space-2);
+  padding-left: var(--space-2);
+}
+
+.side {
+  min-width: calc(var(--tap-min) * 1.5);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.side[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-brand);
+  font-weight: 700;
+}
+
+.side:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.onBrand .side {
+  border-color: color-mix(in srgb, var(--color-on-brand) 35%, transparent);
+  background: transparent;
+  color: var(--color-on-brand);
+}
+
+.onBrand .side[aria-pressed='true'] {
+  border-color: var(--color-on-brand);
+  background: var(--color-on-brand);
+  color: var(--color-brand);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -259,3 +259,10 @@
     transition: none;
   }
 }
+
+/* （v34、K85）表紙に K65 の写真を使ったときの出典 */
+.credit {
+  color: var(--color-text-sub);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+}

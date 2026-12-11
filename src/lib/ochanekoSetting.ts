@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react';
 // しまう：小さな札にする。表示しない：札も出さない（マイページとフッターの設定から戻せる）
 const HIDDEN_KEY = 'ochaneko-hidden';
 const OFF_KEY = 'ochaneko-off';
+// （v34、K85）出す場所。左下（はじめ）か右下
+const RIGHT_KEY = 'ochaneko-right';
 const EVENT = 'ochaneko-setting';
 
 // 保存できないブラウザでも、読み込み直すまでは選んだとおりにする
@@ -53,4 +55,13 @@ export function useOchanekoHidden(): boolean {
 
 export function useOchanekoOff(): boolean {
   return useSyncExternalStore(subscribe, isOchanekoOff, () => false);
+}
+
+// （v34、K85）出す場所：左下か右下。ブラウザに覚えておく
+export type OchanekoSide = 'left' | 'right';
+export const getOchanekoSide = (): OchanekoSide => (read(RIGHT_KEY) ? 'right' : 'left');
+export const setOchanekoSide = (side: OchanekoSide) => write(RIGHT_KEY, side === 'right');
+
+export function useOchanekoSide(): OchanekoSide {
+  return useSyncExternalStore(subscribe, getOchanekoSide, (): OchanekoSide => 'left');
 }

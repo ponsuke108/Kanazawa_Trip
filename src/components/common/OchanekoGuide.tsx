@@ -11,7 +11,12 @@ import {
   takeRecentReaction,
   type OchanekoReaction,
 } from '@/lib/ochanekoReact';
-import { setOchanekoHidden, useOchanekoHidden, useOchanekoOff } from '@/lib/ochanekoSetting';
+import {
+  setOchanekoHidden,
+  useOchanekoHidden,
+  useOchanekoOff,
+  useOchanekoSide,
+} from '@/lib/ochanekoSetting';
 import styles from './OchanekoGuide.module.css';
 
 type Props = {
@@ -34,6 +39,8 @@ export function OchanekoGuide({ above }: Props) {
   const hidden = useOchanekoHidden();
   // （v31、K82）マイページかフッターの設定で「表示しない」にしたら、札も出さない
   const off = useOchanekoOff();
+  // （v34、K85）左下か右下（マイページとフッターの設定）
+  const side = useOchanekoSide();
   const [text, setText] = useState<string | null>(null);
   const [byUser, setByUser] = useState(false);
   const count = useRef(0);
@@ -88,7 +95,7 @@ export function OchanekoGuide({ above }: Props) {
     return (
       <button
         type="button"
-        className={`${styles.restore} ${styles[above]}`}
+        className={`${styles.restore} ${styles[above]} ${side === 'right' ? styles.right : ''}`}
         onClick={() => setOchanekoHidden(false)}
       >
         <span key={mood.key} className={`${styles.body} ${styles[mood.kind]}`}>
@@ -101,7 +108,7 @@ export function OchanekoGuide({ above }: Props) {
   }
 
   return (
-    <div className={`${styles.guide} ${styles[above]}`}>
+    <div className={`${styles.guide} ${styles[above]} ${side === 'right' ? styles.right : ''}`}>
       <div className={styles.talk} role="status" aria-live={byUser ? 'polite' : 'off'}>
         {text && (
           <div className={styles.bubble}>
