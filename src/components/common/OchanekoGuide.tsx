@@ -4,6 +4,13 @@ import { MascotSprite } from '@/components/common/MascotSprite';
 import { Ochaneko } from '@/constants/ochaneko';
 import { ActionIcons } from '@/lib/icons';
 import { ochanekoHint, ochanekoLine } from '@/lib/ochaneko';
+import {
+  clearRecentReaction,
+  OCHANEKO_REACT_EVENT,
+  peekRecentReaction,
+  takeRecentReaction,
+  type OchanekoReaction,
+} from '@/lib/ochanekoReact';
 import { setOchanekoHidden, useOchanekoHidden, useOchanekoOff } from '@/lib/ochanekoSetting';
 import styles from './OchanekoGuide.module.css';
 
@@ -13,6 +20,10 @@ type Props = {
 };
 
 const AUTO_CLOSE_MS = 8000;
+
+// （v33、K84）体ごとの動き。arrive：画面を移ると下からひょこっと出る。wave：初めての画面では、出たあと左右にゆれて手をふる。
+// joy：成功で跳ねる。sad：エラーでしょんぼり縮む（7.10）
+type Mood = 'arrive' | 'wave' | OchanekoReaction;
 // 自分から話しかけるのは、その画面を初めて開いたときだけ（読み込み直すまで覚えておく）
 const greeted = new Set<string>();
 
@@ -27,6 +38,16 @@ export function OchanekoGuide({ above }: Props) {
   const [byUser, setByUser] = useState(false);
   const count = useRef(0);
   const timer = useRef<number | undefined>(undefined);
+  // （v33、K84）画面を移ると出迎える。移る直前に成功やエラーがあったら、そちらに反応する。
+  // まだ話していない画面（初めての画面）なら手をふる。ヒントの useEffect が greeted に足す前に、描くときに決める
+  const arrivalMood = (): Mood =>
+    peekRecentReaction() ?? (greeted.has(pathname) ? 'arrive' : 'wave');
+  // key を変えて、同じ動きでも最初からやり直す。path が変わったら、描くときに出迎えをやり直す
+  const [mood, setMood] = useState(() => ({ kind: arrivalMood(), key: 0, path: pathname }));
+  if (mood.path !== pathname) {
+    setMood({ kind: arrivalMood(), key: mood.key + 1, path: pathname });
+  }
+  const play = (kind: Mood) => setMood((m) => ({ ...m, kind, key: m.key + 1 }));
 
   const say = (line: string, fromUser: boolean) => {
     setText(line);
@@ -34,6 +55,21 @@ export function OchanekoGuide({ above }: Props) {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setText(null), AUTO_CLOSE_MS);
   };
+
+  // 出迎えで見た反応は、見終わったら消す（次の画面でまた跳ねないように）
+  useEffect(() => {
+    clearRecentReaction();
+  }, [pathname]);
+
+  // （v33、K84）成功・エラーのトーストに反応する
+  useEffect(() => {
+    const onReact = (e: Event) => {
+      takeRecentReaction();
+      play((e as CustomEvent<OchanekoReaction>).detail);
+    };
+    window.addEventListener(OCHANEKO_REACT_EVENT, onReact);
+    return () => window.removeEventListener(OCHANEKO_REACT_EVENT, onReact);
+  }, []);
 
   useEffect(() => {
     if (hidden || off || greeted.has(pathname)) return;
@@ -55,7 +91,9 @@ export function OchanekoGuide({ above }: Props) {
         className={`${styles.restore} ${styles[above]}`}
         onClick={() => setOchanekoHidden(false)}
       >
-        <MascotSprite className={styles.mini} />
+        <span key={mood.key} className={`${styles.body} ${styles[mood.kind]}`}>
+          <MascotSprite className={styles.mini} />
+        </span>
         {/* （v31、K82）スマホ・タブレットは猫の顔だけの丸にし、文字は読み上げだけにする */}
         <span className={styles.restoreLabel}>{Ochaneko.name}を出す</span>
       </button>
@@ -105,7 +143,9 @@ export function OchanekoGuide({ above }: Props) {
           say(ochanekoLine(pathname, count.current), true);
         }}
       >
-        <MascotSprite className={styles.sprite} />
+        <span key={mood.key} className={`${styles.body} ${styles[mood.kind]}`}>
+          <MascotSprite className={styles.sprite} />
+        </span>
       </button>
     </div>
   );

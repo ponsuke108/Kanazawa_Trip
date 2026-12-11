@@ -228,6 +228,180 @@
   white-space: nowrap;
 }
 
+/* ---- （v33、K84）体ごとの動き（7.10）。ドット絵の5コマはそのままで、まわりの箱を動かす ---- */
+.body {
+  position: relative;
+  display: block;
+  transform-origin: 50% 100%;
+}
+
+/* 画面を移ると、下からひょこっと出る */
+.arrive {
+  animation: arrive 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* 初めての画面：出たあと、左右にゆれて手をふる */
+.wave {
+  animation: wave 1.6s ease-out both;
+}
+
+/* 成功：ぴょんと跳ねて、着地でむにっとつぶれる。頭の上に金箔が2枚はじける */
+.joy {
+  animation: joy 0.9s ease-out both;
+}
+
+.joy::before,
+.joy::after {
+  content: '';
+  position: absolute;
+  top: 6%;
+  width: 8px;
+  height: 8px;
+  background: var(--color-tea-gold);
+  rotate: 45deg;
+  animation: sparkle 0.9s ease-out both;
+}
+
+.joy::before {
+  left: 14%;
+}
+
+.joy::after {
+  right: 22%;
+  animation-delay: 0.12s;
+}
+
+/* エラー：しょんぼり縮んで少し傾き、頭の横に汗が1つ */
+.sad {
+  animation: sad 1.4s ease-in-out both;
+}
+
+.sad::after {
+  content: '';
+  position: absolute;
+  top: 10%;
+  right: 18%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50% 0 50% 50%;
+  background: color-mix(in srgb, var(--color-primary) 55%, transparent);
+  rotate: -45deg;
+  animation: sweat 1.4s ease-in both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(40%) scale(0.8);
+  }
+}
+
+@keyframes wave {
+  0% {
+    opacity: 0;
+    transform: translateY(40%) scale(0.8);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  45% {
+    transform: rotate(-9deg);
+  }
+
+  60% {
+    transform: rotate(8deg);
+  }
+
+  75% {
+    transform: rotate(-5deg);
+  }
+
+  90% {
+    transform: rotate(3deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes joy {
+  0% {
+    transform: none;
+  }
+
+  15% {
+    transform: scale(1.08, 0.9);
+  }
+
+  40% {
+    transform: translateY(-22%) scale(0.95, 1.06);
+  }
+
+  60% {
+    transform: translateY(0) scale(1.1, 0.88);
+  }
+
+  75% {
+    transform: translateY(-7%) scale(1);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes sparkle {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.3);
+  }
+
+  40% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.6);
+  }
+}
+
+@keyframes sad {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  25%,
+  75% {
+    transform: translateY(4%) scale(0.92, 0.85) rotate(-5deg);
+  }
+}
+
+@keyframes sweat {
+  0%,
+  15% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  35%,
+  70% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 @keyframes pop {
   from {
     opacity: 0;
@@ -280,8 +454,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubble {
+  .bubble,
+  .body,
+  .body::before,
+  .body::after {
     animation: none;
+  }
+
+  .joy::before,
+  .joy::after,
+  .sad::after {
+    content: none;
   }
 
   .cat,
