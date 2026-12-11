@@ -1,0 +1,8 @@
+/* 水引の色（7.11） */
+.red {
+  stroke: var(--color-brand);
+}
+
+.gold {
+  stroke: var(--color-accent);
+}

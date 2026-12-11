@@ -36,23 +36,3 @@
 .credit a {
   color: inherit;
 }
-
-/* （v29、K80）S-12 ののれんの後ろの、帯の形の写真。置いた場所いっぱいに切り出し、下を少し暗くする */
-.band {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: var(--color-shiori-backdrop);
-}
-
-.band::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    var(--color-photo-veil),
-    transparent 40%,
-    var(--color-photo-veil-strong)
-  );
-}

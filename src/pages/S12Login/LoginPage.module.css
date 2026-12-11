@@ -1,247 +1,90 @@
-/* S-12 ログイン・登録（要件定義書 7.7）。（v29、K80）見た目は「のれん」。
-   上は茶屋街の写真の帯に、のれん棒からさげた臙脂ののれん3枚と、両わきの提灯。
-   下は和紙の地（body の和紙をそのまま見せる）に、白い紙の入力の箱。さかいに青海波と、おちゃねこ */
+/* S-12 ログイン・登録（要件定義書 7.7、7.11）。（v32、K83）見た目は「旅のしおりの表紙」。
+   名所の写真（PhotoBackdrop）に菱の柄を薄く重ね、金箔が舞う。まん中に、臙脂の紐でさげたしおりを1枚。
+   しおりは和紙の地に金の二重枠、角に金の三角、上に紐を通す穴、右下に落款。おちゃねこが上のふちからのぞく */
 .theme {
   position: relative;
   min-height: 100dvh;
-  color: var(--color-text);
+  color: var(--color-on-brand);
 }
 
-/* ヘッダー：和紙の地に、明朝の見出しだけ */
+/* 写真の上に、加賀の菱の柄をごく薄く */
+.theme::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('../../assets/art/hishi-light.svg') 0 0 / 28px 28px;
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+/* ヘッダー：写真の上に、白い明朝の見出し */
 .theme header {
   border-bottom: none;
   background: transparent;
+  color: var(--color-on-brand);
 }
 
 .theme header h1 {
-  color: var(--color-primary);
+  color: var(--color-on-brand);
   font-family: var(--font-family-mincho);
   letter-spacing: 0.2em;
+  text-shadow: var(--shadow-snow-text);
+}
+
+.theme header button {
+  color: var(--color-on-brand);
 }
 
 .main {
+  position: relative;
   display: flex;
   flex-direction: column;
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* ---- 上：写真の帯と、のれん ---- */
-.stage {
-  position: relative;
-  isolation: isolate;
-  height: calc(var(--space-6) * 8);
-  overflow: hidden;
-}
-
-.stageInner {
-  position: relative;
-  height: 100%;
-  max-width: 560px;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 440px;
   margin: 0 auto;
+  padding: var(--space-2) var(--space-4) var(--space-6);
 }
 
-/* のれん：棒の下に3枚。すそは少し短く切りそろえる */
-.noren {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  display: flex;
-  gap: var(--space-1);
-  width: min(64%, 360px);
-  height: 58%;
-  padding-top: var(--space-1);
-  translate: -50% 0;
-}
-
-.rod {
-  position: absolute;
-  top: var(--space-1);
-  left: calc(-1 * var(--space-4));
-  right: calc(-1 * var(--space-4));
-  z-index: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--color-noren-rod);
-}
-
-/* 1枚ののれん。上に、棒を通す輪（乳）を3つ。風を受けて、すそが少しずつ揺れる */
-.panel {
+/* ---- しおりの上：ひとことと、おちゃねこ ---- */
+.top {
   position: relative;
+  z-index: 1;
   display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-4) 0 var(--space-3);
-  background: var(--color-brand);
-  color: var(--color-on-brand);
-  transform-origin: 50% 0;
-  animation:
-    noren-in 0.9s var(--ease-out) both,
-    noren-sway 5.2s 0.9s ease-in-out infinite;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: calc(-1 * var(--space-6) - var(--space-4));
 }
 
-.panel::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 12%;
-  right: 12%;
-  height: var(--space-2);
-  background:
-    linear-gradient(var(--color-brand-dark), var(--color-brand-dark)) 0 0 / 18% 100% no-repeat,
-    linear-gradient(var(--color-brand-dark), var(--color-brand-dark)) 50% 0 / 18% 100% no-repeat,
-    linear-gradient(var(--color-brand-dark), var(--color-brand-dark)) 100% 0 / 18% 100% no-repeat;
-}
-
-.panel:nth-child(3) {
-  animation-delay: 0.1s, 1.3s;
-}
-
-.panel:nth-child(4) {
-  animation-delay: 0.2s, 1.7s;
-}
-
-.crest {
-  width: var(--space-6);
-  height: var(--space-6);
-  color: var(--color-on-brand-sub);
-}
-
-.norenTitle,
-.norenSub {
-  font-family: var(--font-family-mincho);
-  letter-spacing: 0.24em;
-  writing-mode: vertical-rl;
-}
-
-.norenTitle {
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-}
-
-.norenSub {
-  color: var(--color-on-brand-sub);
-  font-size: var(--font-size-lg);
-}
-
-/* 落款：白い四角に臙脂の字。のれんの上に押したように */
-.seal {
-  display: inline-flex;
-  align-self: flex-end;
-  align-items: center;
-  justify-content: center;
-  width: var(--space-5);
-  height: var(--space-5);
-  border-radius: calc(var(--radius-sm) / 2);
-  background: var(--color-on-brand);
-  color: var(--color-brand);
-  font-family: var(--font-family-mincho);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  rotate: -5deg;
-  animation: stamp 0.35s 1.2s ease-out both;
-}
-
-/* 提灯：のれんの両わきにさげる。字は和紙の上に臙脂の明朝 */
-.lantern {
-  position: absolute;
-  top: var(--space-2);
-  display: grid;
-  width: var(--space-6);
-  transform-origin: 50% 0;
-  animation: lantern-swing 4.4s ease-in-out infinite;
-}
-
-.lantern > * {
-  grid-area: 1 / 1;
-}
-
-.lanternLeft {
-  left: var(--space-3);
-}
-
-.lanternRight {
-  right: var(--space-3);
-  animation-delay: 0.8s;
-}
-
-.lanternChar {
-  align-self: center;
-  justify-self: center;
-  padding-top: var(--space-1);
-  color: var(--color-brand);
-  font-family: var(--font-family-mincho);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-}
-
-/* ひとこと：写真の帯の左下に、白い明朝で */
 .lead {
-  position: absolute;
-  left: var(--space-4);
-  bottom: var(--space-5);
-  max-width: 52%;
-  color: var(--color-on-brand);
+  padding-bottom: calc(var(--space-6) + var(--space-5));
   font-family: var(--font-family-mincho);
   font-size: var(--font-size-sm);
-  line-height: 1.7;
+  line-height: 1.8;
   letter-spacing: 0.08em;
   text-shadow: var(--shadow-snow-text);
+  animation: fade 0.8s 0.3s both;
 }
 
 .lead > span {
   display: block;
 }
 
-/* ---- 下：和紙の地 ---- */
-.ground {
-  position: relative;
-  flex: 1;
-  padding: 0 var(--space-4);
-}
-
-/* さかいの青海波の帯 */
-.wave {
-  position: absolute;
-  top: calc(-1 * var(--space-2));
-  left: 0;
-  right: 0;
-  height: var(--space-4);
-  background: url('../../assets/art/seigaiha-gold.svg') 0 0 / 32px 16px repeat-x;
-}
-
-.inner {
-  position: relative;
+.mascot {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  max-width: 440px;
-  margin: 0 auto;
-}
-
-/* おちゃねこと吹き出し：猫はさかいの上に座り、上半分が写真にかかる */
-.greet {
-  display: flex;
+  flex-shrink: 0;
   align-items: flex-end;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  min-height: var(--space-6);
+  gap: var(--space-1);
+  margin: 0;
+  animation: peek 0.5s 1.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
 .bubble {
-  position: relative;
-  max-width: 15em;
-  margin-bottom: var(--space-1);
-  padding: var(--space-2) var(--space-3);
+  max-width: 11em;
+  padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-accent);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -249,23 +92,14 @@
   font-size: var(--font-size-xs);
   line-height: 1.6;
   word-break: auto-phrase;
-  animation: pop 0.4s 1.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
-
-.mascot {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  align-items: center;
-  margin: calc(-1 * (var(--space-6) * 3 + var(--space-5))) 0 0;
-  animation: peek 0.5s 1.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  animation: pop 0.4s 1.8s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
 .mascotCaption {
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: var(--color-on-brand);
+  align-self: center;
   font-family: var(--font-family-mincho);
   text-align: center;
   text-shadow: var(--shadow-snow-text);
@@ -282,40 +116,131 @@
   line-height: 1.4;
 }
 
-.mascotSeat {
-  position: relative;
-  display: block;
-}
-
-.bowl {
-  position: absolute;
-  left: calc(-1 * var(--space-4));
-  bottom: 0;
-  width: var(--space-6);
-  height: var(--space-6);
-}
-
-/* ---- 入力の箱：白い紙。四辺に1pxの枠、四隅に金の角飾り ---- */
+/* ---- しおり ---- */
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-5) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  gap: var(--space-4);
+  padding: calc(var(--space-6) + var(--space-3)) var(--space-5) var(--space-6);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  outline: 1px solid var(--color-accent);
+  outline-offset: -7px;
   background:
-    linear-gradient(var(--color-accent), var(--color-accent)) 0 0 / var(--space-4) 2px no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) 0 0 / 2px var(--space-4) no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) 100% 0 / var(--space-4) 2px no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) 100% 0 / 2px var(--space-4) no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / var(--space-4) 2px no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 2px var(--space-4) no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) 100% 100% / var(--space-4) 2px
-      no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) 100% 100% / 2px var(--space-4)
-      no-repeat,
-    var(--color-surface);
+    linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--color-accent) 35%, transparent) 0 var(--space-4),
+        transparent var(--space-4)
+      )
+      0 0 / var(--space-6) var(--space-6) no-repeat,
+    linear-gradient(
+        315deg,
+        color-mix(in srgb, var(--color-accent) 35%, transparent) 0 var(--space-4),
+        transparent var(--space-4)
+      )
+      100% 100% / var(--space-6) var(--space-6) no-repeat,
+    var(--color-bg);
+  box-shadow: var(--shadow-snow-raised);
   color: var(--color-text);
+}
+
+/* 紐：上から下りてきて、結び目と房がしおりの上のふちにかかる。房はゆらゆら揺れる */
+.cord {
+  position: absolute;
+  top: calc(-1 * var(--space-6));
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--space-3);
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  animation: sway 3.2s ease-in-out infinite;
+}
+
+.cord::before {
+  content: '';
+  width: 3px;
+  height: var(--space-6);
+  background: var(--color-brand);
+}
+
+.knot {
+  width: var(--space-3);
+  height: var(--space-1);
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+
+.tassel {
+  width: var(--space-2);
+  height: var(--space-5);
+  border-radius: 0 0 3px 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-brand) 0 2px,
+    var(--color-brand-dark) 2px 3px
+  );
+}
+
+/* 紐を通す穴：題字の上に、金の輪 */
+.hole {
+  position: absolute;
+  top: var(--space-4);
+  left: 50%;
+  width: var(--space-3);
+  height: var(--space-3);
+  border: 1.5px solid var(--color-accent-text);
+  border-radius: 50%;
+  background: var(--color-surface);
+  translate: -50% 0;
+}
+
+/* 表紙の題字：藍の明朝、下に金の文字で「旅のしおり」 */
+.cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-accent);
+  text-align: center;
+}
+
+.coverTitle {
+  color: var(--color-primary);
+  font-family: var(--font-family-mincho);
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+}
+
+.coverSub {
+  color: var(--color-accent-text);
+  font-family: var(--font-family-mincho);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.6em;
+}
+
+/* 落款：右下に、臙脂の角に白い明朝の「金」。開いて少しあとに押す */
+.seal {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: calc(var(--radius-sm) / 2);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-family: var(--font-family-mincho);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  rotate: -6deg;
+  animation: stamp 0.35s 1.2s ease-out both;
 }
 
 .form {
@@ -341,8 +266,8 @@
   font-size: var(--font-size-sm);
 }
 
-/* 水引：箱の下の区切り */
-.knot {
+/* 水引：入力と案内の区切り */
+.mizuhiki {
   align-self: center;
   width: calc(var(--space-6) + var(--space-4));
   height: var(--space-5);
@@ -371,15 +296,6 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-
-/* 写真の出典：和紙の上なので、墨のうすい色で */
-.credit {
-  padding-bottom: var(--space-6);
-}
-
-.credit p {
-  color: var(--color-text-sub);
 }
 
 /* ---- 手触り：押したときの反応 ---- */
@@ -491,8 +407,8 @@
   box-shadow: none;
 }
 
-/* ---- 動き（7.7）。ずっと動くのは、のれん、提灯、湯気、舞う金箔だけ（ゆっくり小さく）。
-   入力の箱は動かさず、開いてすぐ入力できるようにする ---- */
+/* ---- 動き（7.7）。ずっと動くのは、紐の房と舞う金箔だけ（ゆっくり小さく）。
+   しおりは動かさず、開いてすぐ入力できるようにする ---- */
 
 /* 切り替えたとき：表示名の欄だけを開閉する。閉じているときは form の gap も打ち消す */
 .nameSlot {
@@ -538,26 +454,7 @@
   animation: shakeB 0.45s ease-out;
 }
 
-@keyframes noren-in {
-  from {
-    opacity: 0;
-    transform: scaleY(0.7);
-  }
-}
-
-/* すそだけが揺れるよう、上を支点に少し傾ける */
-@keyframes noren-sway {
-  0%,
-  100% {
-    transform: skewX(0deg);
-  }
-
-  50% {
-    transform: skewX(-2.5deg);
-  }
-}
-
-@keyframes lantern-swing {
+@keyframes sway {
   0%,
   100% {
     rotate: -3deg;
@@ -634,9 +531,9 @@
 
 /* 動きを減らす設定の人には、最初から止まった状態で見せる */
 @media (prefers-reduced-motion: reduce) {
-  .panel,
-  .lantern,
+  .cord,
   .seal,
+  .lead,
   .bubble,
   .mascot,
   .form [id$='-hint'],
@@ -656,18 +553,18 @@
   }
 }
 
-/* タブレット：写真の帯を少し高く */
+/* タブレット・PC：しおりを少しゆったり */
 @media (min-width: 768px) {
-  .stage {
-    height: calc(var(--space-6) * 9);
+  .main {
+    padding-top: var(--space-5);
   }
 
-  .lanternLeft {
-    left: var(--space-5);
+  .card {
+    padding-inline: var(--space-6);
   }
 
-  .lanternRight {
-    right: var(--space-5);
+  .lead {
+    font-size: var(--font-size-md);
   }
 }
 
@@ -675,45 +572,5 @@
 @media (min-width: 1024px) {
   .theme header {
     top: 0;
-  }
-
-  .stage {
-    height: calc(var(--space-6) * 11);
-  }
-
-  .stageInner {
-    max-width: 720px;
-  }
-
-  .noren {
-    width: 440px;
-    height: 62%;
-  }
-
-  .norenTitle {
-    font-size: var(--font-size-2xl);
-  }
-
-  .crest {
-    width: calc(var(--space-6) + var(--space-3));
-    height: calc(var(--space-6) + var(--space-3));
-  }
-
-  .lantern {
-    width: calc(var(--space-6) + var(--space-3));
-  }
-
-  .lanternChar {
-    font-size: var(--font-size-md);
-  }
-
-  .lead {
-    left: var(--space-5);
-    max-width: 14em;
-    font-size: var(--font-size-md);
-  }
-
-  .card {
-    padding: var(--space-6) var(--space-5);
   }
 }
