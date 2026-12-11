@@ -165,6 +165,69 @@
   animation: none;
 }
 
+/* （v31、K82）スマホ・タブレットでは、下のボタンや文字が透けて見えるよう、猫の絵と札を半透明にする。
+   ふれたとき、キーボードで選んだとき、話しているときは、はっきり出す */
+.cat,
+.restore {
+  opacity: 0.55;
+  transition: opacity 0.2s ease-out;
+}
+
+.cat:hover,
+.cat:focus-visible,
+.cat:active,
+.restore:hover,
+.restore:focus-visible,
+.restore:active,
+.guide:has(.bubble) .cat {
+  opacity: 1;
+}
+
+/* 名札の文字は半透明にしない（7.5 の 4.5:1）。札の地だけを半透明にする */
+.nameplate {
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+}
+
+/* 透けて見えた下のボタンを押せるように、名札と猫の絵は押しても下に届くようにする。
+   猫の押せる範囲は、顔のまわりの --tap-min の丸だけ */
+.guide .nameplate,
+.guide .cat {
+  pointer-events: none;
+}
+
+.cat {
+  position: relative;
+}
+
+.cat::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: 50%;
+  translate: -50% 0;
+  pointer-events: auto;
+}
+
+/* しまったときの札は、猫の顔だけの丸。文字は読み上げだけ */
+.restore {
+  width: var(--tap-min);
+  padding: 0;
+  justify-content: center;
+}
+
+.restoreLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @keyframes pop {
   from {
     opacity: 0;
@@ -183,10 +246,46 @@
   .sprite {
     --mascot-size: calc(var(--space-6) * 3);
   }
+
+  /* PC は左下があいているので、半透明にせず、猫のどこを押しても話しかけられる。札にも文字を出す */
+  .cat,
+  .restore {
+    opacity: 1;
+  }
+
+  .nameplate {
+    background: var(--color-surface);
+  }
+
+  .guide .cat {
+    pointer-events: auto;
+  }
+
+  .cat::before {
+    content: none;
+  }
+
+  .restore {
+    width: auto;
+    padding: 0 var(--space-3) 0 var(--space-1);
+  }
+
+  .restoreLabel {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bubble {
     animation: none;
+  }
+
+  .cat,
+  .restore {
+    transition: none;
   }
 }

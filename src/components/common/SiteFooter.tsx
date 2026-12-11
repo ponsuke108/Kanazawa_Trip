@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { Logo } from '@/components/common/Logo';
+import { OchanekoSwitch } from '@/components/common/OchanekoSwitch';
 import { MainMenuItems } from '@/components/common/mainMenu';
 import { YukitsuriArt } from '@/components/common/YukitsuriArt';
 import { MapMessages, UiMessages } from '@/constants/messages';
@@ -58,6 +59,10 @@ export function SiteFooter({ sources = false, links = true }: Props) {
             </ul>
           </div>
         )}
+        {/* （v31、K82）ログインしていない人も、ここで左下のおちゃねこを出す・出さないを選べる（7.10） */}
+        <div className={styles.setting}>
+          <OchanekoSwitch tone="onBrand" />
+        </div>
         <p className={styles.copy}>旅ノート金沢</p>
       </div>
     </footer>
