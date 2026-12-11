@@ -35,17 +35,19 @@
   --color-backdrop: rgb(27 26 23 / 0.5); /* ダイアログやシートの後ろの幕 */
 
   /* タグのアイコンの色（TagChip）。背景に対してコントラスト比3:1以上 */
-  --color-tag-food: #c4553a;
-  --color-tag-scenery: #3f7d4e;
+  /* （v30、K81）タグのアイコンの色。見どころ・誰と・旅のしかた・天気の順 */
+  --color-tag-townscape: #8a5a2b;
   --color-tag-history: #1e3a5f;
-  --color-tag-photo: #a0457a;
+  --color-tag-scenery: #3f7d4e;
+  --color-tag-craft: #a0457a;
+  --color-tag-food: #c4553a;
+  --color-tag-sweets: #b04a6a;
+  --color-tag-companion: #5e6f82;
+  --color-tag-classic: #9a7412;
   --color-tag-relaxed: #2f8a7e;
   --color-tag-quick: #6b5ca5;
   --color-tag-budget: #a17a1f;
-  --color-tag-cozy: #8a5a2b;
   --color-tag-sunny: #c86a00;
-  --color-tag-cloudy: #5e6f82;
-  --color-tag-cloudy-fill: #cfd8e2;
   --color-tag-rainy: #2f7fc1;
 
   /* （v11）地図・キャンペーン・リスト（要件定義書 7.2） */

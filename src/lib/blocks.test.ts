@@ -218,7 +218,7 @@ describe('planToEditorState・toSavePlanInput（BR-07）', () => {
     status: 'published',
     author: { id: 'u1', displayName: 'テスト花子' },
     sourcePlan: null,
-    tags: [{ id: 3, name: '歴史', slug: 'history', group: 'theme' }],
+    tags: [{ id: 3, name: '寺社・史跡', slug: 'history', group: 'spot' }],
     likeCount: 0,
     publishedAt: '2026-10-01T01:00:00Z',
     updatedAt: '2026-10-01T01:00:00Z',

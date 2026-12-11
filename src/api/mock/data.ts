@@ -236,17 +236,23 @@ export const mockOsmRefs: Record<number, string> = {
 };
 
 export const mockTags: Tag[] = [
-  { id: 1, name: '食事', slug: 'food', group: 'theme' },
-  { id: 2, name: '景観', slug: 'scenery', group: 'theme' },
-  { id: 3, name: '歴史', slug: 'history', group: 'theme' },
-  { id: 4, name: '写真', slug: 'photo', group: 'theme' },
-  { id: 5, name: 'ゆったり', slug: 'relaxed', group: 'theme' },
-  { id: 6, name: '時短', slug: 'quick', group: 'theme' },
-  { id: 7, name: 'コスパ', slug: 'budget', group: 'theme' },
-  { id: 8, name: 'くつろぎ', slug: 'cozy', group: 'theme' },
+  // （v30、K81）9.2 と同じ順（見どころ、誰と、旅のしかた、天気）
+  { id: 4, name: '町並み', slug: 'townscape', group: 'spot' },
+  { id: 3, name: '寺社・史跡', slug: 'history', group: 'spot' },
+  { id: 2, name: '庭園・自然', slug: 'scenery', group: 'spot' },
+  { id: 8, name: '工芸・アート', slug: 'craft', group: 'spot' },
+  { id: 1, name: 'グルメ', slug: 'food', group: 'spot' },
+  { id: 11, name: 'カフェ・甘味', slug: 'sweets', group: 'spot' },
+  { id: 12, name: 'ひとり', slug: 'solo', group: 'companion' },
+  { id: 13, name: '友達', slug: 'friends', group: 'companion' },
+  { id: 14, name: 'カップル', slug: 'couple', group: 'companion' },
+  { id: 15, name: '家族', slug: 'family', group: 'companion' },
+  { id: 16, name: '王道', slug: 'classic', group: 'style' },
+  { id: 5, name: 'ゆったり', slug: 'relaxed', group: 'style' },
+  { id: 6, name: '半日で回る', slug: 'quick', group: 'style' },
+  { id: 7, name: 'お金をかけない', slug: 'budget', group: 'style' },
   { id: 9, name: '晴れ', slug: 'sunny', group: 'weather' },
-  { id: 10, name: '雨', slug: 'rainy', group: 'weather' },
-  { id: 11, name: '曇り', slug: 'cloudy', group: 'weather' },
+  { id: 10, name: '雨の日', slug: 'rainy', group: 'weather' },
 ];
 
 export type MockUser = { id: string; displayName: string; email: string; role: UserRole };
@@ -309,7 +315,7 @@ export const mockPlans: MockPlanSeed[] = [
     title: 'にぎわいを避けて歩く寺町・にし茶屋街',
     userId: MOCK_HANAKO.id,
     status: 'published',
-    tagIds: [3, 5, 4], // 歴史、ゆったり、写真
+    tagIds: [3, 5, 4], // 寺社・史跡、ゆったり、町並み
     sourcePlanId: null,
     publishedAt: '2026-10-05T10:00:00+09:00',
     updatedAt: '2026-10-05T10:00:00+09:00',
@@ -329,7 +335,7 @@ export const mockPlans: MockPlanSeed[] = [
     title: '初めての金沢 定番1日コース',
     userId: MOCK_TARO.id,
     status: 'published',
-    tagIds: [2, 1, 4], // 景観、食事、写真
+    tagIds: [2, 1, 4, 16], // 庭園・自然、グルメ、町並み、王道
     sourcePlanId: null,
     publishedAt: '2026-10-01T10:00:00+09:00',
     updatedAt: '2026-10-01T10:00:00+09:00',
@@ -367,7 +373,7 @@ export const mockPlans: MockPlanSeed[] = [
     title: '定番コースに尾山神社を足したプラン',
     userId: MOCK_HANAKO.id,
     status: 'published',
-    tagIds: [3, 6], // 歴史、時短
+    tagIds: [3, 6], // 寺社・史跡、半日で回る
     sourcePlanId: 'mock-plan-2',
     publishedAt: '2026-10-08T10:00:00+09:00',
     updatedAt: '2026-10-08T10:00:00+09:00',

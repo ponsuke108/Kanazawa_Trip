@@ -28,7 +28,8 @@ export type Tag = {
   id: number;
   slug: string;
   name: string;
-  group: 'theme' | 'weather';
+  // （v30、K81）見どころ・誰と・旅のしかた・天気（9.2 の tag_group）
+  group: 'spot' | 'companion' | 'style' | 'weather';
 };
 
 export type SpotBlock = {
