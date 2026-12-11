@@ -9,6 +9,7 @@ import { queryKeys, STALE_TIME } from '@/api/queryKeys';
 import { getTags } from '@/api/tags';
 import { AppLayout } from '@/components/common/AppLayout';
 import { Button } from '@/components/common/Button';
+import { OchanekoSwitch } from '@/components/common/OchanekoSwitch';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { DropdownMenu, type MenuItem } from '@/components/common/DropdownMenu';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -349,6 +350,14 @@ export function MyPage() {
               )}
             </ol>
           )}
+
+          {/* （v31、K82）表示の設定：左下のおちゃねこを出す・出さない（7.10） */}
+          <section className={styles.settings} aria-labelledby="mypage-settings">
+            <h2 id="mypage-settings" className={styles.settingsTitle}>
+              表示の設定
+            </h2>
+            <OchanekoSwitch />
+          </section>
         </main>
 
         <div className={styles.floating}>

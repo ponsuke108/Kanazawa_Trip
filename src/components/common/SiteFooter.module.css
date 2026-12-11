@@ -127,3 +127,8 @@
     width: 300px;
   }
 }
+
+/* （v31、K82）おちゃねこの切り替え */
+.setting {
+  display: flex;
+}
