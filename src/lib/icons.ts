@@ -18,7 +18,6 @@ import {
   CircleAlert,
   CirclePlus,
   CircleUser,
-  Cloud,
   CloudRain,
   Coffee,
   Compass,
@@ -48,7 +47,6 @@ import {
   Map as MapIcon,
   MapPin,
   MessageSquareText,
-  Mountain,
   Navigation,
   Pencil,
   Plus,
@@ -72,6 +70,13 @@ import {
   Wallet,
   X,
   type LucideIcon,
+  House,
+  Trees,
+  Palette,
+  User,
+  Users,
+  Baby,
+  Crown,
 } from 'lucide-react';
 import { createElement, type ReactElement } from 'react';
 import type { LucideProps } from 'lucide-react';
@@ -112,17 +117,26 @@ export const TransportIcons: Record<TransportMode, LucideIcon> = {
 
 // タグ（tags.slug と対応）
 const TAG_ICONS: Record<string, LucideIcon> = {
-  food: Utensils,
-  scenery: Mountain,
+  // （v30、K81）見どころ
+  townscape: House,
   history: Landmark,
-  photo: Camera,
+  scenery: Trees,
+  craft: Palette,
+  food: Utensils,
+  sweets: Coffee,
+  // 誰と
+  solo: User,
+  friends: Users,
+  couple: Heart,
+  family: Baby,
+  // 旅のしかた
+  classic: Crown,
   relaxed: Leaf,
   quick: Timer,
   budget: Wallet,
-  cozy: Coffee,
+  // 天気
   sunny: Sun,
   rainy: CloudRain,
-  cloudy: Cloud,
 };
 
 // 対応表にない slug は汎用のタグアイコン

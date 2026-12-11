@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   sortApplications,
   sortSpots,
+  sortTags,
   toBlocks,
   toListSummary,
   toSavePlanJson,
@@ -289,5 +290,25 @@ describe('sortApplications（6.6 S-21）', () => {
       app('a2', 'approved', '2026-11-04'),
     ]);
     expect(sorted.map((a) => a.id)).toEqual(['p1', 'p2', 'a2', 'r1']);
+  });
+});
+
+// （v30、K81）タグのまとまり（9.2）。並びは sort_order の順、知らないまとまりは「見どころ」
+describe('sortTags', () => {
+  it('tag_group を4つのまとまりにし、sort_order の順に並べる', () => {
+    const tags = sortTags([
+      { id: 10, slug: 'rainy', name: '雨の日', tag_group: 'weather', sort_order: 16 },
+      { id: 16, slug: 'classic', name: '王道', tag_group: 'style', sort_order: 11 },
+      { id: 12, slug: 'solo', name: 'ひとり', tag_group: 'companion', sort_order: 7 },
+      { id: 4, slug: 'townscape', name: '町並み', tag_group: 'spot', sort_order: 1 },
+      { id: 99, slug: 'old', name: '古い', tag_group: 'theme', sort_order: 20 },
+    ]);
+    expect(tags.map((t) => [t.id, t.group])).toEqual([
+      [4, 'spot'],
+      [12, 'companion'],
+      [16, 'style'],
+      [10, 'weather'],
+      [99, 'spot'],
+    ]);
   });
 });

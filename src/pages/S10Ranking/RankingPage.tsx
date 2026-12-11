@@ -11,6 +11,7 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PlanCard } from '@/components/common/PlanCard';
 import { PlanCardSkeletonList } from '@/components/common/PlanCardSkeleton';
+import { TAG_GROUPS } from '@/lib/tagGroups';
 import { TagChip } from '@/components/common/TagChip';
 import { UiMessages } from '@/constants/messages';
 import { errorMessage } from '@/lib/errorMessage';
@@ -75,8 +76,11 @@ export function RankingPage() {
   const select = (next: RankingChoice) => setParams(rankingParams(next), { replace: true });
   const isOn = (c: RankingChoice) => rankingKey(c) === key;
   const lead = leadOf(choice, tags.data ?? []);
-  const themeTags = (tags.data ?? []).filter((t) => t.group === 'theme');
-  const weatherTags = (tags.data ?? []).filter((t) => t.group === 'weather');
+  // （v30、K81）タグは見どころ・誰と・旅のしかた・天気のまとまりごとに1行
+  const tagRows = TAG_GROUPS.map((g) => ({
+    ...g,
+    items: (tags.data ?? []).filter((t) => t.group === g.group),
+  })).filter((g) => g.items.length > 0);
   const items = ranking.data ?? [];
   const canMore = items.length === shown && shown < RANKING_MAX;
   const loadingMore = ranking.isFetching && ranking.isPlaceholderData;
@@ -90,7 +94,7 @@ export function RankingPage() {
     <AppLayout showTabBar>
       <PageHeader title="ランキング" showSiteName />
       <main className={styles.main}>
-        {/* 4つのまとまりから、どれか1つを選ぶ */}
+        {/* まとまりごとの札から、どれか1つを選ぶ（v30 でタグのまとまりを4つに） */}
         <div className={styles.picker} role="group" aria-label="ランキングの種類">
           <div className={styles.row}>
             <span className={styles.rowLabel}>基本</span>
@@ -128,11 +132,11 @@ export function RankingPage() {
               })}
             </div>
           </div>
-          {themeTags.length > 0 && (
-            <div className={styles.row}>
-              <span className={styles.rowLabel}>テーマ</span>
+          {tagRows.map((g) => (
+            <div key={g.group} className={styles.row}>
+              <span className={styles.rowLabel}>{g.label}</span>
               <div className={styles.chips}>
-                {themeTags.map((t) => (
+                {g.items.map((t) => (
                   <TagChip
                     key={t.id}
                     tag={t}
@@ -142,22 +146,7 @@ export function RankingPage() {
                 ))}
               </div>
             </div>
-          )}
-          {weatherTags.length > 0 && (
-            <div className={styles.row}>
-              <span className={styles.rowLabel}>天気</span>
-              <div className={styles.chips}>
-                {weatherTags.map((t) => (
-                  <TagChip
-                    key={t.id}
-                    tag={t}
-                    selected={isOn({ type: 'tag', tagId: t.id })}
-                    onToggle={() => select({ type: 'tag', tagId: t.id })}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
+          ))}
         </div>
 
         {lead && <p className={styles.lead}>{lead}</p>}

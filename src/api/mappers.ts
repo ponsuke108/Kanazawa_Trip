@@ -34,12 +34,17 @@ export type BlockRow = Pick<
 // 写真のパスを公開URLに変える関数（Storage）。テストでは差し替える
 export type ImageUrlOf = (path: string) => string;
 
+// （v30、K81）tag_group を画面のまとまりに。知らない値は「見どころ」に入れる
+function toTagGroup(value: string): Tag['group'] {
+  return value === 'companion' || value === 'style' || value === 'weather' ? value : 'spot';
+}
+
 export function toTag(r: TagRow): Tag {
   return {
     id: r.id,
     slug: r.slug,
     name: r.name,
-    group: r.tag_group === 'weather' ? 'weather' : 'theme',
+    group: toTagGroup(r.tag_group),
   };
 }
 

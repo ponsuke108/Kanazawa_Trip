@@ -1,4 +1,5 @@
 import { TagChip } from '@/components/common/TagChip';
+import { TAG_GROUPS } from '@/lib/tagGroups';
 import type { Tag } from '@/types/models';
 import styles from './TagSelector.module.css';
 
@@ -7,11 +8,6 @@ type Props = {
   selectedIds: number[];
   onChange: (ids: number[]) => void;
 };
-
-const GROUPS: Array<{ group: Tag['group']; label: string }> = [
-  { group: 'theme', label: 'テーマ' },
-  { group: 'weather', label: '天気' },
-];
 
 export function TagSelector({ tags, selectedIds, onChange }: Props) {
   const toggle = (tag: Tag) => {
@@ -22,7 +18,7 @@ export function TagSelector({ tags, selectedIds, onChange }: Props) {
   };
   return (
     <div className={styles.selector}>
-      {GROUPS.map(({ group, label }) => {
+      {TAG_GROUPS.map(({ group, label }) => {
         const items = tags.filter((t) => t.group === group);
         if (items.length === 0) return null;
         return (

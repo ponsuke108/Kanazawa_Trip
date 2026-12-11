@@ -34,17 +34,39 @@
   display: inline-flex;
 }
 
-.icon[data-tag='food'] {
-  color: var(--color-tag-food);
-}
-.icon[data-tag='scenery'] {
-  color: var(--color-tag-scenery);
+/* （v30、K81）タグごとのアイコンの色。誰との4つ（solo、friends、couple、family）は同じ色 */
+.icon[data-tag='townscape'] {
+  color: var(--color-tag-townscape);
 }
 .icon[data-tag='history'] {
   color: var(--color-tag-history);
 }
-.icon[data-tag='photo'] {
-  color: var(--color-tag-photo);
+.icon[data-tag='scenery'] {
+  color: var(--color-tag-scenery);
+}
+.icon[data-tag='craft'] {
+  color: var(--color-tag-craft);
+}
+.icon[data-tag='food'] {
+  color: var(--color-tag-food);
+}
+.icon[data-tag='sweets'] {
+  color: var(--color-tag-sweets);
+}
+.icon[data-tag='solo'] {
+  color: var(--color-tag-companion);
+}
+.icon[data-tag='friends'] {
+  color: var(--color-tag-companion);
+}
+.icon[data-tag='couple'] {
+  color: var(--color-tag-companion);
+}
+.icon[data-tag='family'] {
+  color: var(--color-tag-companion);
+}
+.icon[data-tag='classic'] {
+  color: var(--color-tag-classic);
 }
 .icon[data-tag='relaxed'] {
   color: var(--color-tag-relaxed);
@@ -55,19 +77,8 @@
 .icon[data-tag='budget'] {
   color: var(--color-tag-budget);
 }
-.icon[data-tag='cozy'] {
-  color: var(--color-tag-cozy);
-}
 .icon[data-tag='sunny'] {
   color: var(--color-tag-sunny);
-}
-.icon[data-tag='cloudy'] {
-  color: var(--color-tag-cloudy);
-}
-
-/* 曇りは雲を塗って、色のない灰色のアイコンと見分けやすくする */
-.icon[data-tag='cloudy'] svg {
-  fill: var(--color-tag-cloudy-fill);
 }
 .icon[data-tag='rainy'] {
   color: var(--color-tag-rainy);
