@@ -5,6 +5,7 @@ import { queryKeys, STALE_TIME } from '@/api/queryKeys';
 import { getTags } from '@/api/tags';
 import { StatusLabel } from '@/components/common/StatusLabel';
 import { TagChip } from '@/components/common/TagChip';
+import { usePlanCover } from '@/hooks/usePlanCover';
 import { formatAuthor, formatRoute, formatTitle } from '@/lib/format';
 import { ActionIcons, PlanIcons, StateIcons } from '@/lib/icons';
 import type { PlanSummary } from '@/types/models';
@@ -32,6 +33,8 @@ export function PlanCard({ plan, rank, showStatus = false, menu, trailing, to }:
     .map((id) => tags.find((t) => t.id === id))
     .filter((t) => t !== undefined)
     .slice(0, MAX_TAGS);
+  // （v34、K85）写真がないプランは、スポットの写真を表紙にする
+  const cover = usePlanCover(plan);
   const NoImage = StateIcons.noImage;
   const Like = ActionIcons.like;
   const Minor = PlanIcons.hasMinorSpot;
@@ -41,12 +44,12 @@ export function PlanCard({ plan, rank, showStatus = false, menu, trailing, to }:
     <article className={styles.card}>
       <Link to={to ?? `/plans/${plan.id}`} className={styles.link}>
         <div className={styles.thumb}>
-          {plan.coverImageUrl ? (
-            <img src={plan.coverImageUrl} alt="" loading="lazy" className={styles.image} />
+          {cover?.imageUrl ? (
+            <img src={cover.imageUrl} alt="" loading="lazy" className={styles.image} />
           ) : (
-            // 写真がないとき：加賀藍の地に七宝の和柄、最初のスポット名を縦書きで（7.4、K75）
+            // スポットにも写真がないとき：加賀藍の地に七宝の和柄、起点ではない最初のスポット名を縦書きで（7.4、K75、K85）
             <span className={styles.placeholder} aria-hidden="true">
-              {plan.spotNames[0] ?? <NoImage size={24} />}
+              {cover?.spotName ?? <NoImage size={24} />}
             </span>
           )}
           {rank !== undefined && (
@@ -75,6 +78,12 @@ export function PlanCard({ plan, rank, showStatus = false, menu, trailing, to }:
               <span aria-label={`いいね ${plan.likeCount}`}>{plan.likeCount}</span>
             </span>
           </p>
+          {/* （v34、K85）K65 の写真を表紙にしたときは、出典を小さく（写真が小さいので、写真の上には重ねない） */}
+          {cover?.credit && (
+            <p className={styles.credit}>
+              表紙の写真：{cover.spotName}（{cover.credit.author}、{cover.credit.license}）
+            </p>
+          )}
           {(planTags.length > 0 || plan.hasMinorSpot) && (
             <div className={styles.tags}>
               {plan.hasMinorSpot && (

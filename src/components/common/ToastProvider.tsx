@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ToastContext, type ToastInput } from '@/components/common/toastContext';
+import { reactionOfToast, reactOchaneko } from '@/lib/ochanekoReact';
 import styles from './ToastProvider.module.css';
 
 type Item = ToastInput & { id: number };
@@ -17,6 +18,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     const id = seq.current;
     setItems((prev) => [...prev.slice(-2), { ...toast, id }]);
     window.setTimeout(() => setItems((prev) => prev.filter((t) => t.id !== id)), DURATION);
+    // （v33、K84）左下のおちゃねこが、成功で喜び、エラーでしょんぼりする（7.10）
+    const reaction = reactionOfToast(toast.type);
+    if (reaction) reactOchaneko(reaction);
   }, []);
 
   const value = useMemo(() => ({ show, setTabBarVisible }), [show]);
